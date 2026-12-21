@@ -4,14 +4,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 -/
 module
 
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Data.Matrix.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib
 
 /-!
 # Challenge: 3D Anisotropic Calderón and Curved 2D Pestov Tensor Rigidity
