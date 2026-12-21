@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "AnisotropicCalderon3DChallenge.real_analytic_anisotropic_calderon_bdryNormal_3D",
+    "AnisotropicCalderon3DChallenge.rough_holder_aniso_bdry_determination_3D",
+    "AnisotropicCalderon3DChallenge.pestov_identity_2D",
+    "AnisotropicCalderon3DChallenge.geodesic_xray_injective_nonpos_curv_2D",
+    "AnisotropicCalderon3DChallenge.dksu_curved_anisotropic_calderon_3D_uniqueness",
+    "AnisotropicCalderon3DChallenge.paternain_salo_uhlmann_tensor_xray_injective_2D",
+    "AnisotropicCalderon3DChallenge.pestov_uhlmann_2tensor_solenoidal_injective_2D",
+    "AnisotropicCalderon3DChallenge.mukhometov_conformal_stability_and_rigidity_3D",
+    "AnisotropicCalderon3DChallenge.bukhgeim_uhlmann_partial_data_uniqueness_3D"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_diagnostics": false
+}
