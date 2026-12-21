@@ -1,18 +1,4 @@
-/-
-Copyright 2026 Skyler Niedzielski.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    https://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
--/
+/- Copyright 2026 Skyler Niedzielski. Apache-2.0 (see LICENSE). -/
 module
 
 public import Palomar.Solution
@@ -21,20 +7,17 @@ public import Palomar.Solution
 #print axioms AnisotropicCalderon3DChallenge.rough_holder_aniso_bdry_determination_3D
 #print axioms AnisotropicCalderon3DChallenge.pestov_identity_2D
 #print axioms AnisotropicCalderon3DChallenge.geodesic_xray_injective_nonpos_curv_2D
-#print axioms AnisotropicCalderon3DChallenge.dksu_curved_anisotropic_calderon_3D_uniqueness
 #print axioms AnisotropicCalderon3DChallenge.paternain_salo_uhlmann_tensor_xray_injective_2D
 #print axioms AnisotropicCalderon3DChallenge.pestov_uhlmann_2tensor_solenoidal_injective_2D
-#print axioms AnisotropicCalderon3DChallenge.mukhometov_conformal_stability_and_rigidity_3D
-#print axioms AnisotropicCalderon3DChallenge.bukhgeim_uhlmann_partial_data_uniqueness_3D
 #print axioms MathlibExt.Analysis.Scattering.RealAnalyticAnisotropicCalderon3D.aniso_full_boundary_jet_determination_3D
 #print axioms MathlibExt.Analysis.Scattering.RealAnalyticAnisotropicCalderon3D.real_analytic_anisotropic_calderon_up_to_diffeo_3D
 #print axioms MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D.cta_carleman_L2_est_3D
 #print axioms MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D.cta_carleman_weak_cgo_exists_3D
-#print axioms MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D.gaussian_beam_cross_section_cancel
+#print axioms MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D.dksu_curved_anisotropic_calderon_3D_uniqueness
 #print axioms MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov.santalo_volume_identity_2D
-#print axioms MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov.mukhometov_conformal_stability_2D
-#print axioms MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov.mukhometov_conformal_boundary_rigidity_2D
+#print axioms MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov.mukhometov_conformal_stability_and_rigidity_3D
 #print axioms MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann.bukhgeim_uhlmann_carleman_estimate_3D_complex
+#print axioms MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann.bukhgeim_uhlmann_partial_data_uniqueness_3D
 #print axioms MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann.heck_wang_partial_data_double_log_stability_3D
 #print axioms MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.rough_cta_curved_anisotropic_uniqueness_3D
 #print axioms MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D.kohn_vogelius_piecewise_analytic_aniso_3D

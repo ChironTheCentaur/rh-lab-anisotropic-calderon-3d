@@ -1,24 +1,22 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: 3D Anisotropic Calderon, Curved Pestov Tensor Rigidity, and Partial-Data Inverse Problems
-  description: 'Standalone Lean 4 (v4.36.0) / Mathlib formalization of nine landmark theorems in
-    geometric and PDE inverse problems: (1) Lee-Uhlmann (1989) / Kohn-Vogelius (1984) global
-    real-analytic 3D anisotropic Calderon uniqueness in boundary normal gauge via WKB quasimode
-    full boundary jet determination; (2) zero-smoothness C^{0,alpha} rough Holder 3D anisotropic
-    boundary value determination from equal weak Dirichlet energies; (3) the exact 2D curved
-    isothermal Pestov commutator identity on [-L/2, L/2]^2 x S^1; (4) nonpositive-curvature
-    unattenuated geodesic X-ray injectivity; (5) Dos Santos Ferreira-Kenig-Salo-Uhlmann (DKSU,
-    2009) curved 3D CTA anisotropic Calderon conformal uniqueness under K <= 0; (6) Paternain-
-    Salo-Uhlmann (2013) arbitrary-order symmetric tensor X-ray injectivity under K <= 0; (7)
-    Pestov-Uhlmann (2005) curved 2D symmetric 2-tensor solenoidal injectivity (f = d^s_{g_mu} w)
-    under K <= 0; (8) Mukhometov (1977) nonlinear 3D conformal stability O(sqrt(eps)) and global
-    boundary rigidity in arbitrary curvature; and (9) Bukhgeim-Uhlmann (2002) half-boundary
-    partial-data 3D Calderon uniqueness from normal-derivative measurements on only the three
-    front faces Gamma_+. Companion modules in AnisotropicCalderon3D also formalize diffeomorphism-
-    invariant pushforward uniqueness, Heck-Wang double-log partial-data stability, DKSU double-log
-    stability, Isakov exposed discontinuous inclusion uniqueness, single far-field rotated 3D
-    cuboid stability, and 3D discrete Borg-Levinson / Gabor phase retrieval.'
+  name: 3D Anisotropic Calderon and Curved 2D Pestov Tensor Rigidity
+  description: 'Standalone Lean 4 (v4.36.0) / Mathlib formalization of six landmark theorems in
+    geometric and PDE inverse problems selected in Palomar/Challenge.lean: (1) Lee-Uhlmann (1989) /
+    Kohn-Vogelius (1984) global real-analytic 3D anisotropic Calderon uniqueness in boundary normal
+    gauge via WKB quasimode infinite-order boundary jet determination; (2) zero-smoothness C^{0,alpha}
+    rough Holder 3D anisotropic boundary value determination from equal weak Dirichlet energies;
+    (3) the exact 2D curved isothermal Pestov commutator identity on [-L/2, L/2]^2 x S^1;
+    (4) nonpositive-curvature unattenuated geodesic X-ray injectivity; (5) Paternain-Salo-Uhlmann
+    (2013) arbitrary-order symmetric tensor X-ray injectivity under K <= 0; and (6) Pestov-Uhlmann
+    (2005) curved 2D symmetric 2-tensor solenoidal injectivity (f = d^s_{g_mu} w with boundary-
+    vanishing C^3 covector w) under K <= 0. Companion library modules in AnisotropicCalderon3D
+    further prove diffeomorphism-invariant pushforward uniqueness, DKSU curved 3D CTA uniqueness
+    and double-log stability, Mukhometov nonlinear 3D conformal stability and boundary rigidity,
+    Bukhgeim-Uhlmann half-boundary partial-data uniqueness and Heck-Wang double-log stability,
+    Isakov exposed discontinuous inclusion uniqueness, rotated 3D cuboid single far-field stability,
+    and 3D discrete Borg-Levinson / Gabor phase retrieval.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -55,18 +53,6 @@ sources:
   author_endorsement: n/a
   note: Formalizes boundary value and all-order normal derivative jet determination on the flat
     bottom face of Q_L (and piecewise real-analytic anisotropic uniqueness in RoughAnisotropicCalderon3D.lean).
-- title: Limiting Carleman weights and anisotropic inverse problems
-  authors:
-  - David Dos Santos Ferreira
-  - Carlos E. Kenig
-  - Mikko Salo
-  - Gunther Uhlmann
-  type: paper
-  location: Inventiones mathematicae 178 (2009), no. 1, 119-171
-  relationship: formalizes
-  author_endorsement: n/a
-  note: Formalizes curved 3D CTA conformal uniqueness under nonpositive transversal curvature K <= 0
-    via Liouville conjugation, exact curved Carleman estimates, and 2D Pestov attenuated X-ray injectivity.
 - title: Two dimensional compact simple Riemannian manifolds are boundary distance rigid
   authors:
   - Leonid Pestov
@@ -75,8 +61,8 @@ sources:
   location: Annals of Mathematics 161 (2005), no. 2, 1093-1110
   relationship: formalizes
   author_endorsement: n/a
-  note: Formalizes the exact curved 2D isothermal Pestov identity and 2-tensor solenoidal
-    injectivity (f = d^s_{g_mu} w with boundary-vanishing C^3 covector w) under K <= 0.
+  note: Formalizes the exact curved 2D isothermal Pestov identity, unattenuated geodesic X-ray
+    injectivity, and 2-tensor solenoidal injectivity (f = d^s_{g_mu} w) under K <= 0.
 - title: Tensor tomography on surfaces
   authors:
   - Gabriel P. Paternain
@@ -88,25 +74,6 @@ sources:
   author_endorsement: n/a
   note: Formalizes arbitrary-order symmetric tensor X-ray injectivity (all angular Fourier modes
     k >= max m 1 vanish on [-L/2, L/2]^2) under K <= 0 via the Guillemin-Kazhdan energy ladder.
-- title: The reconstruction problem of a two-dimensional Riemannian metric, and integral geometry
-  authors:
-  - R. G. Mukhometov
-  type: paper
-  location: Doklady Akademii Nauk SSSR 232 (1977), no. 1, 32-35
-  relationship: formalizes
-  author_endorsement: n/a
-  note: Formalizes nonlinear conformal stability O(sqrt(eps)) with explicit constant and global
-    conformal boundary rigidity (eps = 0) in 2D and slicewise 3D in arbitrary curvature.
-- title: Recovering a potential from partial Cauchy data
-  authors:
-  - Alexander L. Bukhgeim
-  - Gunther Uhlmann
-  type: paper
-  location: Communications in Partial Differential Equations 27 (2002), no. 3-4, 653-668
-  relationship: formalizes
-  author_endorsement: n/a
-  note: Formalizes the exact 3D strictly-convex Carleman identity/estimate and half-boundary
-    partial-data 3D Calderon uniqueness from normal derivatives on only the 3 front faces Gamma_+.
 - title: 'Recovering the conductivity at the boundary from the Dirichlet to Neumann map: a pointwise result'
   authors:
   - Russell M. Brown
@@ -116,23 +83,24 @@ sources:
   author_endorsement: n/a
   note: Pointwise rough boundary conductivity determination context for the zero-smoothness C^{0,alpha}
     3D anisotropic weak-energy boundary determination theorem formalized here.
-- title: Stability estimates for the inverse boundary value problem by partial Cauchy data
+- title: Limiting Carleman weights and anisotropic inverse problems
   authors:
-  - Horst Heck
-  - Jenn-Nan Wang
+  - David Dos Santos Ferreira
+  - Carlos E. Kenig
+  - Mikko Salo
+  - Gunther Uhlmann
   type: paper
-  location: Inverse Problems 22 (2006), no. 5, 1787-1796
+  location: Inventiones mathematicae 178 (2009), no. 1, 119-171
   relationship: background
   author_endorsement: n/a
-  note: Explicit double-logarithmic half-boundary stability counterpart also proved in
-    PartialDataCalderon3DBukhgeimUhlmann.lean.
+  note: Curved 3D CTA anisotropic Calderon uniqueness and double-log stability are also proved in
+    DKSUAnisotropicCalderon3D.lean and ExplicitAnisotropicCalderonStability3D.lean.
 completeness:
   scope: complete
-  note: All nine challenge theorems in Palomar/Challenge.lean and all audited theorems in
+  note: All six selected challenge theorems in Palomar/Challenge.lean and all audited theorems in
     AnisotropicCalderon3D are proved with zero sorry and strictly standard Lean axioms
     (propext, Classical.choice, Quot.sound). General smooth (non-analytic, non-CTA) 3D
-    anisotropic Calderon uniqueness and arbitrary-small-subset 3D partial-data uniqueness
-    remain open problems in mathematics and are outside scope.
+    anisotropic Calderon uniqueness remains an open problem in mathematics and is outside scope.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -148,19 +116,18 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Formalized WKB quasimode jet extraction, 2D isothermal Pestov commutator
-      identities, Guillemin-Kazhdan Fourier energy monotonicity, Mukhometov conformal Santalo
-      defect identities, and 3D strictly-convex Carleman estimates with boundary flux terms.
+    prompting_notes: Formalized WKB quasimode jet extraction, rough C^{0,alpha} weak-energy
+      boundary asymptotics, 2D isothermal Pestov commutator identities, and Guillemin-Kazhdan
+      Fourier energy monotonicity.
   spend_usd: subscription-based
   notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Every proof is
     checked by the Lean 4 kernel using strictly standard axioms.
 fidelity:
   divergences: None between Palomar.Challenge and Palomar.Solution. All statements are formulated
     on the coordinate cube Q_L = (-L/2, L/2]^3 (or [-L/2, L/2]^2 x S^1 for 2D unit sphere bundle
-    geometry) using isothermal conformal coordinates g_mu = e^{2 mu} I_2 for 2D Pestov/Mukhometov/PSU
-    theorems, CTA coordinates dx_0^2 + e^{2 mu} I_2 with the transport-equation formulation of
-    vanishing attenuated X-ray transform for DKSU, and an explicit C^2 CGO family with O(1/tau)
-    remainders on Q_L for Bukhgeim-Uhlmann half-boundary uniqueness.
+    geometry) using boundary normal gauge on B(p_0, r_g) for Lee-Uhlmann real-analytic uniqueness
+    and isothermal conformal coordinates g_mu = e^{2 mu} I_2 for the 2D Pestov / PSU / Pestov-Uhlmann
+    theorems.
 review:
   status: self-assessed
   reviewers:
@@ -190,11 +157,6 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Delegates to MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D.geodesic_xray_injective_nonpos_curv_2D.
-  - source: Dos Santos Ferreira-Kenig-Salo-Uhlmann (2009), curved 3D CTA anisotropic Calderon conformal uniqueness
-    lean: AnisotropicCalderon3DChallenge.dksu_curved_anisotropic_calderon_3D_uniqueness
-    module: Palomar.Solution
-    status: proved
-    note: Delegates to MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D.dksu_curved_anisotropic_calderon_3D_uniqueness.
   - source: Paternain-Salo-Uhlmann (2013), arbitrary-order symmetric tensor X-ray injectivity under K <= 0
     lean: AnisotropicCalderon3DChallenge.paternain_salo_uhlmann_tensor_xray_injective_2D
     module: Palomar.Solution
@@ -205,15 +167,5 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Delegates to MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov.pestov_uhlmann_2tensor_solenoidal_injective_2D.
-  - source: Mukhometov (1977), nonlinear 3D conformal stability O(sqrt(eps)) and boundary rigidity
-    lean: AnisotropicCalderon3DChallenge.mukhometov_conformal_stability_and_rigidity_3D
-    module: Palomar.Solution
-    status: proved
-    note: Delegates to MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov.mukhometov_conformal_stability_and_rigidity_3D.
-  - source: Bukhgeim-Uhlmann (2002), half-boundary partial-data 3D Calderon uniqueness on Gamma_+
-    lean: AnisotropicCalderon3DChallenge.bukhgeim_uhlmann_partial_data_uniqueness_3D
-    module: Palomar.Solution
-    status: proved
-    note: Delegates to MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann.bukhgeim_uhlmann_partial_data_uniqueness_3D.
 acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE).
 related_formalizations: []
