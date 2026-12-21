@@ -12,10 +12,11 @@
     "AnisotropicCalderon3DChallenge.mukhometov_conformal_stability_and_rigidity_3D",
     "AnisotropicCalderon3DChallenge.bukhgeim_uhlmann_partial_data_uniqueness_3D"
   ],
+  "definition_names": [],
   "permitted_axioms": [
     "propext",
-    "Classical.choice",
-    "Quot.sound"
+    "Quot.sound",
+    "Classical.choice"
   ],
-  "enable_diagnostics": false
+  "enable_nanoda": true
 }
