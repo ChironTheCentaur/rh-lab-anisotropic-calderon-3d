@@ -125,37 +125,46 @@ noncomputable def greenHarmonic3D (z x : R3) : ℝ := ‖x - z‖⁻¹
 
 section Bridge
 
-private lemma inner_ibpTestLp_eq (L : ℝ) (U : H1Ambient L) (φ : R3 → ℝ)
-    (hφ : ContDiff ℝ 2 φ) (j : Fin 3) :
-    ⟪U, MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestLp L φ
-          (hφ.of_le (by norm_num)) j⟫ =
-      ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
-            (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) := by
-  rw [MeasureTheory.L2.inner_def]
-  refine integral_congr_ae ?_
-  have hcont := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.continuous_ibpTestVec
-    (hφ.of_le (by norm_num)) j
-  filter_upwards [(MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.memLp_two_μBox3_of_continuous
-    L hcont).coeFn_toLp] with x hx
-  dsimp only [MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestLp]
-  rw [hx, EuclideanSpace.inner_eq_star_dotProduct]
+private lemma inner_vec_ibpTestVec (v : EuclideanSpace ℝ (Fin 4))
+    (φ : MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.R3 → ℝ) (j : Fin 3)
+    (x : MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.R3) :
+    ⟪v, MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestVec φ j x⟫ =
+      v 0 * MathlibExt.Analysis.Scattering.AnisotropicCalderon3D.gradVec φ x j +
+      v j.succ * φ x := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct]
   have h1 : (1 : Fin 4) = Fin.succ 0 := rfl
   have h2 : (2 : Fin 4) = Fin.succ 1 := rfl
   have h3 : (3 : Fin 4) = Fin.succ 2 := rfl
-  have hof : ∀ (v : EuclideanSpace ℝ (Fin 4)) (k : Fin 4), v.ofLp k = v k := fun _ _ => rfl
   simp only [star_trivial, dotProduct, Fin.sum_univ_four,
-    MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestVec, WithLp.ofLp_toLp, h1, h2, h3, hof]
+    MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestVec, WithLp.ofLp_toLp, h1, h2, h3]
   fin_cases j <;> simp [Fin.succ] <;> ring
+
+private lemma inner_ibpTestLp_eq (L : ℝ)
+    (U : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L)
+    (φ : MathlibExt.Analysis.Scattering.HelmholtzVolumeScattering.R3 → ℝ)
+    (hφ : ContDiff ℝ 2 φ) (j : Fin 3) :
+    ⟪U, MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestLp L φ
+          (hφ.of_le (by norm_num)) j⟫ =
+      ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 *
+            MathlibExt.Analysis.Scattering.AnisotropicCalderon3D.gradVec φ x j +
+            (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x)
+        ∂(MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.μBox3 L) := by
+  rw [MeasureTheory.L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [(MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.memLp_two_μBox3_of_continuous L
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.continuous_ibpTestVec
+      (hφ.of_le (by norm_num)) j)).coeFn_toLp] with x hx
+  dsimp only [MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestLp]
+  rw [hx, inner_vec_ibpTestVec]
 
 private lemma mem_H1Box3_iff (L : ℝ) (U : H1Ambient L) :
     U ∈ H1Box3 L ↔ U ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L := by
+  let U' : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L := U
   constructor
   · intro hU φ hφ hb j
-    rw [inner_ibpTestLp_eq L U φ hφ j]
-    exact hU φ hφ hb j
+    exact (inner_ibpTestLp_eq L U' φ hφ j).trans (hU φ hφ hb j)
   · intro hU φ hφ hb j
-    rw [← inner_ibpTestLp_eq L U φ hφ j]
-    exact hU φ hφ hb j
+    exact (inner_ibpTestLp_eq L U' φ hφ j).symm.trans (hU φ hφ hb j)
 
 private lemma isH1Jet_embH1 {L : ℝ} (hL : 0 < L) {u : R3 → ℝ} (hu : ContDiff ℝ 1 u) :
     IsH1Jet L u (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL u hu).1 :=
@@ -167,24 +176,13 @@ private lemma eq_embH1_of_isH1Jet {L : ℝ} (hL : 0 < L) {u : R3 → ℝ} (hu : 
     U = (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL u hu).1 :=
   Lp.ext (hU.trans (isH1Jet_embH1 hL hu).symm)
 
-private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
-    U ∈ H10Box3 L ↔
+private lemma mem_closure_ext_h10Pre_iff {L : ℝ} (hL : 0 < L)
+    (U : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L) :
+    U ∈ closure (Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) ↔
       ∃ hU : U ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L,
         (⟨U, hU⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) ∈
           MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
-  have hset : { V : H1Ambient L |
-        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V } =
-      Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
-        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L)) := by
-    ext V
-    constructor
-    · rintro ⟨e, he, hb, hjet⟩
-      exact ⟨MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL e
-          (he.of_le (by norm_num)),
-        ⟨e, he, hb, rfl⟩,
-        (eq_embH1_of_isH1Jet hL (he.of_le (by norm_num)) hjet).symm⟩
-    · rintro ⟨_, ⟨e, he, hb, rfl⟩, rfl⟩
-      exact ⟨e, he, hb, isH1Jet_embH1 hL (he.of_le (by norm_num))⟩
   have hcl : closure (Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
         Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) =
       Subtype.val '' closure (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
@@ -199,7 +197,8 @@ private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
         have himg_eq : Subtype.val '' closure
             (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
               Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L)) =
-            t ∩ (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L : Set (H1Ambient L)) := by
+            t ∩ (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L :
+              Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L)) := by
           rw [← ht_eq]
           ext x
           constructor
@@ -211,13 +210,45 @@ private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
         exact ht_closed.inter (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isClosed_H1Box3 L)
       exact hclosed_img.closure_subset_iff.mpr (Set.image_mono subset_closure)
     · exact image_closure_subset_closure_image continuous_subtype_val
-  unfold H10Box3
-  rw [hset, hcl]
+  rw [hcl]
   constructor
   · rintro ⟨⟨V, hV⟩, hmem, rfl⟩
     exact ⟨hV, hmem⟩
   · rintro ⟨hU, hmem⟩
     exact ⟨⟨U, hU⟩, hmem, rfl⟩
+
+private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
+    U ∈ H10Box3 L ↔
+      ∃ hU : U ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L,
+        (⟨U, hU⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) ∈
+          MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+  let U' : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L := U
+  have hset : ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) =
+      Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L)) := by
+    ext V
+    constructor
+    · rintro ⟨e, he, hb, hjet⟩
+      exact ⟨MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL e
+          (he.of_le (by norm_num)),
+        ⟨e, he, hb, rfl⟩,
+        (eq_embH1_of_isH1Jet hL (he.of_le (by norm_num)) hjet).symm⟩
+    · rintro ⟨_, ⟨e, he, hb, rfl⟩, rfl⟩
+      exact ⟨e, he, hb, isH1Jet_embH1 hL (he.of_le (by norm_num))⟩
+  have hcl_eq : closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) =
+      closure (Subtype.val '' (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+        Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) :=
+    congrArg closure hset
+  have hiff : U' ∈ closure ({ V : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Ambient L |
+        ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e V }) ↔
+      ∃ hU : U' ∈ MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L,
+        (⟨U', hU⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L) ∈
+          MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H10Box3 L hL := by
+    rw [hcl_eq]
+    exact mem_closure_ext_h10Pre_iff hL U'
+  exact hiff
 
 private lemma isWeakHarmonic_iff {L : ℝ} (hL : 0 < L) (A : AnisoMatR 3) (U : H1Ambient L) :
     IsWeakH1AnisoHarmonic L A U ↔
