@@ -67,4 +67,6 @@ with open("CHECK_RESULT.json", "w", encoding="utf-8") as fh:
     json.dump(res, fh, indent=1, sort_keys=True)
 print(json.dumps({k: v["ok"] for k, v in res["steps"].items()}, indent=1))
 print("VERDICT", res["verdict"], "manifest", res["manifest_sha256"][:12])
+if not ok and "build" in res["steps"] and not res["steps"]["build"]["ok"]:
+    print(res["steps"]["build"]["tail"])
 sys.exit(0 if ok else 1)

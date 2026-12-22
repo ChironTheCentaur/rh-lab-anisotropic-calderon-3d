@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace AnisotropicCalderon3DChallenge
-open MeasureTheory Metric Set
+open MeasureTheory Metric Set Matrix
 open scoped RealInnerProductSpace
 
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
@@ -142,8 +142,9 @@ private lemma inner_ibpTestLp_eq (L : ℝ) (U : H1Ambient L) (φ : R3 → ℝ)
   have h1 : (1 : Fin 4) = Fin.succ 0 := rfl
   have h2 : (2 : Fin 4) = Fin.succ 1 := rfl
   have h3 : (3 : Fin 4) = Fin.succ 2 := rfl
+  have hof : ∀ (v : EuclideanSpace ℝ (Fin 4)) (k : Fin 4), v.ofLp k = v k := fun _ _ => rfl
   simp only [star_trivial, dotProduct, Fin.sum_univ_four,
-    MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestVec, WithLp.ofLp_toLp, h1, h2, h3]
+    MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.ibpTestVec, WithLp.ofLp_toLp, h1, h2, h3, hof]
   fin_cases j <;> simp [Fin.succ] <;> ring
 
 private lemma mem_H1Box3_iff (L : ℝ) (U : H1Ambient L) :
@@ -191,9 +192,23 @@ private lemma mem_H10Box3_iff {L : ℝ} (hL : 0 < L) (U : H1Ambient L) :
     apply Set.Subset.antisymm
     · have hclosed_img : IsClosed (Subtype.val '' closure
           (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
-            Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) :=
-        (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isClosed_H1Box3
-          L).isClosedEmbedding_subtypeVal.isClosedMap _ isClosed_closure
+            Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))) := by
+        obtain ⟨t, ht_closed, ht_eq⟩ := isClosed_induced_iff.mp
+          (isClosed_closure (s := (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+            Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L))))
+        have himg_eq : Subtype.val '' closure
+            (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.h10Pre L hL :
+              Set (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L)) =
+            t ∩ (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L : Set (H1Ambient L)) := by
+          rw [← ht_eq]
+          ext x
+          constructor
+          · rintro ⟨⟨y, hy⟩, hyt, rfl⟩
+            exact ⟨hyt, hy⟩
+          · rintro ⟨hxt, hx⟩
+            exact ⟨⟨x, hx⟩, hxt, rfl⟩
+        rw [himg_eq]
+        exact ht_closed.inter (MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.isClosed_H1Box3 L)
       exact hclosed_img.closure_subset_iff.mpr (Set.image_mono subset_closure)
     · exact image_closure_subset_closure_image continuous_subtype_val
   unfold H10Box3

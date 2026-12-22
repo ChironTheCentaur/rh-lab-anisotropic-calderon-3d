@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 noncomputable section
 namespace AnisotropicCalderon3DChallenge
-open MeasureTheory Metric Set
+open MeasureTheory Metric Set Matrix
 open scoped RealInnerProductSpace
 
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
