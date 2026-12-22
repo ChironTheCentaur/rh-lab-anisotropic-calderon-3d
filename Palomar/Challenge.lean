@@ -7,15 +7,26 @@ module
 public import Mathlib
 
 /-!
-# Challenge: 3D Anisotropic Calderón and Curved 2D Pestov Tensor Rigidity
+# Challenge: Non-Vacuous `H¹(Q_L)` Sobolev 3D Anisotropic Calderón Recovery and Gauge Invariance
 
-Self-contained Mathlib-only statements for six landmark theorems:
-1. Lee–Uhlmann (1989) / Kohn–Vogelius (1984) global real-analytic 3D anisotropic Calderón uniqueness.
-2. Rough `C^{0,α}` 3D anisotropic boundary value determination from weak Dirichlet energies.
-3. Exact 2D curved isothermal Pestov identity.
-4. Mukhometov–Romanov unattenuated geodesic X-ray injectivity under `K ≤ 0`.
-5. Paternain–Salo–Uhlmann (2013) arbitrary-order symmetric tensor X-ray injectivity under `K ≤ 0`.
-6. Pestov–Uhlmann (2005) curved 2D symmetric 2-tensor solenoidal injectivity (`f = d^s_{g_μ} w`).
+Six self-contained Mathlib-only theorems formulated strictly in the non-vacuous Hilbert Sobolev
+energy space `H¹(Q_L)` with weak conormal Dirichlet-to-Neumann (DtN) pairing on the 3D cube
+`Q_L = (-L/2, L/2]³` (with zero globally `C²` Dirichlet solvability hypotheses):
+
+1. `exists_unique_weakAnisoDirichletLift_and_corner_trace`: Lax–Milgram weak `H¹(Q_L)` Dirichlet
+   solvability for every continuous uniformly elliptic conductivity `A` and every `G ∈ H¹(Q_L)`,
+   explicitly witnessed on the upper-corner squared-distance trace `‖x - (L/2, L/2, L/2)‖²`.
+2. `hasEqualWeakH1AnisoDtN_pushforward`: Tartar boundary-fixing diffeomorphism gauge invariance
+   `Λ_{Φ_* A} = Λ_A` in the weak `H¹(Q_L)` conormal DtN pairing (non-vacuity witness).
+3. `rough_holder_aniso_bdry_determination_3D_H1`: rough `C^{0,α}` 3D anisotropic boundary value
+   determination `A₁(p₀) = A₂(p₀)` from `HasEqualWeakH1AnisoDtN`.
+4. `real_analytic_anisotropic_calderon_bdryNormal_3D_H1`: Lee–Uhlmann (1989) / Kohn–Vogelius (1984)
+   global real-analytic 3D anisotropic Calderón uniqueness in boundary normal gauge from
+   `HasEqualWeakH1AnisoDtN`.
+5. `real_analytic_anisotropic_calderon_up_to_diffeo_3D_H1`: global real-analytic 3D anisotropic
+   Calderón uniqueness up to boundary-fixing diffeomorphism from `HasEqualWeakH1AnisoDtN`.
+6. `kohn_vogelius_piecewise_analytic_aniso_3D_H1`: Kohn–Vogelius piecewise real-analytic background
+   and jump-inclusion recovery from `HasEqualWeakH1AnisoDtN`.
 -/
 
 set_option autoImplicit false
@@ -30,14 +41,8 @@ abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R2 : Type := EuclideanSpace ℝ (Fin 2)
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 abbrev b3 : OrthonormalBasis (Fin 3) ℝ R3 := EuclideanSpace.basisFun (Fin 3) ℝ
-def e2 (j : Fin 2) : R2 := EuclideanSpace.single j 1
-def mk3 (a b c : ℝ) : R3 := WithLp.toLp 2 ![a, b, c]
-def mk2 (a b : ℝ) : R2 := WithLp.toLp 2 ![a, b]
 def pt3 (y : R2) (z : ℝ) : R3 := y 0 • b3 0 + y 1 • b3 1 + z • b3 2
-def xy2 (p : R3) : R2 := mk2 (p 0) (p 1)
-abbrev AnisoMat (d : ℕ) := Rd d → Fin d → Fin d → ℂ
 abbrev AnisoMatR (d : ℕ) := Rd d → Matrix (Fin d) (Fin d) ℝ
-def anisoRealToC (A : AnisoMatR 3) : AnisoMat 3 := fun x i j => ((A x i j : ℝ) : ℂ)
 
 /-- Uniform symmetry and ellipticity `c_min |v|² ≤ vᵀ A(x) v ≤ C_max |v|²`. -/
 def IsAnisoElliptic {d : ℕ} (c_min C_max : ℝ) (A : AnisoMatR d) : Prop :=
@@ -60,102 +65,148 @@ def boxPoint {m : ℕ} (b : OrthonormalBasis (Fin (m + 1)) ℝ (Rd (m + 1))) (j 
   boxCoordEquiv b (j.insertNth t y)
 def boxSetND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (L : ℝ) : Set (Rd d) :=
   {x : Rd d | ∀ j : Fin d, ⟪b j, x⟫ ∈ Set.Ioc (-L / 2) (L / 2)}
-noncomputable def dirDeriv {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (j : Fin d)
-    (f : Rd d → ℂ) (x : Rd d) : ℂ := fderiv ℝ f x (b j)
 noncomputable def gradVec {d : ℕ} (u : Rd d → ℝ) (x : Rd d) : Fin d → ℝ :=
   fun i => fderiv ℝ u x (EuclideanSpace.single i 1)
-noncomputable def divAnisoOpND {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d))
-    (A : AnisoMat d) (u : Rd d → ℂ) (x : Rd d) : ℂ :=
-  ∑ i : Fin d, dirDeriv b i (fun y => ∑ j : Fin d, A y i j * dirDeriv b j u y) x
-noncomputable def boxAnisoOutwardFluxND {m : ℕ}
-    (b : OrthonormalBasis (Fin (m + 1)) ℝ (Rd (m + 1))) (L : ℝ)
-    (A : AnisoMat (m + 1)) (w u : Rd (m + 1) → ℂ) : ℂ :=
-  ∑ i : Fin (m + 1), ∫ y in boxCube m L,
-    (w (boxPoint b i (L / 2) y) *
-        (∑ j : Fin (m + 1), A (boxPoint b i (L / 2) y) i j * dirDeriv b j u (boxPoint b i (L / 2) y)) -
-      w (boxPoint b i (-L / 2) y) *
-        (∑ j : Fin (m + 1), A (boxPoint b i (-L / 2) y) i j * dirDeriv b j u (boxPoint b i (-L / 2) y)))
-def HasSameBdryTrace (L : ℝ) (u g : R3 → ℂ) : Prop :=
-  ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
-    u (boxPoint b3 j (L / 2) y) = g (boxPoint b3 j (L / 2) y) ∧
-    u (boxPoint b3 j (-L / 2) y) = g (boxPoint b3 j (-L / 2) y)
-
-/-- Equal classical anisotropic Dirichlet-to-Neumann maps on `Q_L` for all smooth boundary traces. -/
-def HasEqualAnisoDtN (L : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
-  ∀ (g : R3 → ℂ), ContDiff ℝ (⊤ : ℕ∞) g →
-    (∃ u₁ : R3 → ℂ, ContDiff ℝ 2 u₁ ∧
-      (∀ x ∈ boxSetND b3 L, divAnisoOpND b3 (anisoRealToC A₁) u₁ x = 0) ∧ HasSameBdryTrace L u₁ g) ∧
-    (∃ u₂ : R3 → ℂ, ContDiff ℝ 2 u₂ ∧
-      (∀ x ∈ boxSetND b3 L, divAnisoOpND b3 (anisoRealToC A₂) u₂ x = 0) ∧ HasSameBdryTrace L u₂ g) ∧
-    (∀ (u₁ u₂ w : R3 → ℂ), ContDiff ℝ 2 u₁ → ContDiff ℝ 2 u₂ → ContDiff ℝ 2 w →
-      (∀ x ∈ boxSetND b3 L, divAnisoOpND b3 (anisoRealToC A₁) u₁ x = 0) →
-      (∀ x ∈ boxSetND b3 L, divAnisoOpND b3 (anisoRealToC A₂) u₂ x = 0) →
-      HasSameBdryTrace L u₁ g → HasSameBdryTrace L u₂ g →
-      boxAnisoOutwardFluxND b3 L (anisoRealToC A₁) w u₁ = boxAnisoOutwardFluxND b3 L (anisoRealToC A₂) w u₂)
-
-noncomputable def anisoWeakEnergy {d : ℕ} (S : Set (Rd d)) (A : AnisoMatR d) (u v : Rd d → ℝ) : ℝ :=
-  ∫ x in S, dotProduct (gradVec u x) ((A x).mulVec (gradVec v x))
-noncomputable def anisoWeakBilin (L : ℝ) (A : AnisoMatR 3) (u v : R3 → ℝ) : ℝ :=
-  anisoWeakEnergy (boxSetND b3 L) A u v
 def VanishesBoxBdryR (L : ℝ) (e : R3 → ℝ) : Prop :=
   ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
     e (boxPoint b3 j (L / 2) y) = 0 ∧ e (boxPoint b3 j (-L / 2) y) = 0
-def HasSameBdryTraceR (L : ℝ) (u v : R3 → ℝ) : Prop :=
-  ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
-    u (boxPoint b3 j (L / 2) y) = v (boxPoint b3 j (L / 2) y) ∧
-    u (boxPoint b3 j (-L / 2) y) = v (boxPoint b3 j (-L / 2) y)
-def IsWeakAnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (u : R3 → ℝ) : Prop :=
-  ∀ e : R3 → ℝ, ContDiff ℝ 2 e → VanishesBoxBdryR L e → anisoWeakBilin L A u e = 0
 
-/-- Equal weak anisotropic Dirichlet-to-Neumann energies for all `C²` boundary traces on `∂Q_L`. -/
-def HasEqualWeakAnisoDtN (L : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
-  ∀ g : R3 → ℝ, ContDiff ℝ 2 g →
-    ∃ u₁ u₂ : R3 → ℝ, ContDiff ℝ 2 u₁ ∧ ContDiff ℝ 2 u₂ ∧
-      IsWeakAnisoHarmonic L A₁ u₁ ∧ IsWeakAnisoHarmonic L A₂ u₂ ∧
-      HasSameBdryTraceR L u₁ g ∧ HasSameBdryTraceR L u₂ g ∧
-      anisoWeakBilin L A₁ u₁ u₁ = anisoWeakBilin L A₂ u₂ u₂
+/-- Restricted Lebesgue measure on the 3D cube `Q_L = boxSetND b3 L`. -/
+noncomputable abbrev μBox3 (L : ℝ) : Measure R3 := volume.restrict (boxSetND b3 L)
 
-noncomputable def dR (j : Fin 3) (u : R3 → ℝ) (p : R3) : ℝ := fderiv ℝ u p (b3 j)
-noncomputable def d2 (k : Fin 2) (f : R2 → ℝ) (q : R2) : ℝ := fderiv ℝ f q (e2 k)
+/-- Ambient `L²(Q_L; ℝ⁴)` Hilbert space carrying `(u, ∂₀u, ∂₁u, ∂₂u)`. -/
+noncomputable abbrev H1Ambient (L : ℝ) := Lp (EuclideanSpace ℝ (Fin 4)) 2 (μBox3 L)
 
-/-- Gaussian curvature `K = -e^{-2μ} (∂₀² μ + ∂₁² μ)` of `(Q_L², e^{2μ} (dx² + dy²))`. -/
-noncomputable def gaussCurv2D (μ : R2 → ℝ) (q : R2) : ℝ :=
-  -Real.exp (-2 * μ q) * (d2 0 (d2 0 μ) q + d2 1 (d2 1 μ) q)
-noncomputable def vfV (u : R3 → ℝ) (p : R3) : ℝ := dR 2 u p
-noncomputable def vfX (μ : R2 → ℝ) (u : R3 → ℝ) (p : R3) : ℝ :=
-  Real.exp (-μ (xy2 p)) *
-    (Real.cos (p 2) * dR 0 u p + Real.sin (p 2) * dR 1 u p +
-      (-d2 0 μ (xy2 p) * Real.sin (p 2) + d2 1 μ (xy2 p) * Real.cos (p 2)) * dR 2 u p)
-noncomputable def smInner (L : ℝ) (μ : R2 → ℝ) (f g : R3 → ℝ) : ℝ :=
-  ∫ x in (-L / 2)..(L / 2), ∫ y in (-L / 2)..(L / 2), ∫ θ in (-Real.pi)..Real.pi,
-    f (mk3 x y θ) * g (mk3 x y θ) * Real.exp (2 * μ (mk2 x y))
-noncomputable def smNormSq (L : ℝ) (μ : R2 → ℝ) (f : R3 → ℝ) : ℝ := smInner L μ f f
-noncomputable def smWeightedSq (L : ℝ) (μ : R2 → ℝ) (w f : R3 → ℝ) : ℝ :=
-  smInner L μ (fun p => w p * f p) f
-def IsPestovAdmissible (L : ℝ) (u : R3 → ℝ) : Prop :=
-  (∀ x y θ : ℝ, u (mk3 x y (θ + 2 * Real.pi)) = u (mk3 x y θ)) ∧
-  (∀ y θ : ℝ, u (mk3 (L / 2) y θ) = 0 ∧ u (mk3 (-L / 2) y θ) = 0) ∧
-  (∀ x θ : ℝ, u (mk3 x (L / 2) θ) = 0 ∧ u (mk3 x (-L / 2) θ) = 0)
-def VanishesBox2D (L : ℝ) (f : R2 → ℝ) : Prop :=
-  (∀ y, f (mk2 (L / 2) y) = 0 ∧ f (mk2 (-L / 2) y) = 0) ∧
-  (∀ x, f (mk2 x (L / 2)) = 0 ∧ f (mk2 x (-L / 2)) = 0)
-noncomputable def fourierCosMode (k : ℕ) (u : R3 → ℝ) (q : R2) : ℝ :=
-  (1 / Real.pi) * ∫ θ in (-Real.pi)..Real.pi, u (mk3 (q 0) (q 1) θ) * Real.cos ((k : ℝ) * θ)
-noncomputable def fourierSinMode (k : ℕ) (u : R3 → ℝ) (q : R2) : ℝ :=
-  (1 / Real.pi) * ∫ θ in (-Real.pi)..Real.pi, u (mk3 (q 0) (q 1) θ) * Real.sin ((k : ℝ) * θ)
-noncomputable def twoTensorEval (μ f₀₀ f₀₁ f₁₁ : R2 → ℝ) (p : R3) : ℝ :=
-  Real.exp (-2 * μ (xy2 p)) *
-    (f₀₀ (xy2 p) * Real.cos (p 2) ^ 2 +
-     2 * f₀₁ (xy2 p) * Real.cos (p 2) * Real.sin (p 2) +
-     f₁₁ (xy2 p) * Real.sin (p 2) ^ 2)
-noncomputable def symCovDeriv2D (μ w₀ w₁ : R2 → ℝ) (q : R2) : ℝ × ℝ × ℝ :=
-  (d2 0 w₀ q - d2 0 μ q * w₀ q + d2 1 μ q * w₁ q,
-   (1 / 2) * (d2 0 w₁ q + d2 1 w₀ q) - d2 1 μ q * w₀ q - d2 0 μ q * w₁ q,
-   d2 1 w₁ q + d2 0 μ q * w₀ q - d2 1 μ q * w₁ q)
+/-- Pointwise jet vector `(u(x), ∂₀u(x), ∂₁u(x), ∂₂u(x)) ∈ ℝ⁴`. -/
+noncomputable def jet4 (u : R3 → ℝ) (x : R3) : EuclideanSpace ℝ (Fin 4) :=
+  WithLp.toLp 2 (fun k : Fin 4 => Fin.cases (u x) (fun j : Fin 3 => gradVec u x j) k)
 
-/-- **Lee–Uhlmann (1989) / Kohn–Vogelius (1984):** global real-analytic 3D anisotropic Calderón
-uniqueness in boundary normal gauge on any open preconnected domain `U ⊇ B(p₀, r_g)`. -/
-theorem real_analytic_anisotropic_calderon_bdryNormal_3D {L c_min C_max r_g : ℝ}
+/-- `U ∈ L²(Q_L; ℝ⁴)` represents the `H¹(Q_L)` jet `(u, ∇u)` of `u : R3 → ℝ`. -/
+def IsH1Jet (L : ℝ) (u : R3 → ℝ) (U : H1Ambient L) : Prop :=
+  (U : R3 → EuclideanSpace ℝ (Fin 4)) =ᵐ[μBox3 L] jet4 u
+
+/-- Hilbert Sobolev space `H¹(Q_L)` defined via distributional integration by parts against all
+`C²` test functions vanishing on `∂Q_L`. -/
+def H1Box3 (L : ℝ) : Set (H1Ambient L) :=
+  { U : H1Ambient L |
+    ∀ (φ : R3 → ℝ), ContDiff ℝ 2 φ → VanishesBoxBdryR L φ → ∀ j : Fin 3,
+      ∫ x, ((U x : EuclideanSpace ℝ (Fin 4)) 0 * gradVec φ x j +
+            (U x : EuclideanSpace ℝ (Fin 4)) j.succ * φ x) ∂(μBox3 L) = 0 }
+
+/-- Zero-trace Sobolev space `H¹₀(Q_L)`: the `H¹`-norm closure of `C²` functions vanishing on `∂Q_L`. -/
+def H10Box3 (L : ℝ) : Set (H1Ambient L) :=
+  closure { U : H1Ambient L |
+    ∃ (e : R3 → ℝ), ContDiff ℝ 2 e ∧ VanishesBoxBdryR L e ∧ IsH1Jet L e U }
+
+/-- Weak anisotropic energy bilinear form `∫_{Q_L} (∇U)ᵀ A (∇V) dx` on `H¹(Q_L)`. -/
+noncomputable def h1AnisoBilin (L : ℝ) (A : AnisoMatR 3) (U V : H1Ambient L) : ℝ :=
+  ∫ x, dotProduct (fun i : Fin 3 => (U x : EuclideanSpace ℝ (Fin 4)) i.succ)
+    ((A x).mulVec (fun j : Fin 3 => (V x : EuclideanSpace ℝ (Fin 4)) j.succ)) ∂(μBox3 L)
+
+/-- `U ∈ H¹(Q_L)` is weakly `A`-harmonic: `∀ E ∈ H¹₀(Q_L), ∫_{Q_L} (∇U)ᵀ A (∇E) dx = 0`. -/
+def IsWeakH1AnisoHarmonic (L : ℝ) (A : AnisoMatR 3) (U : H1Ambient L) : Prop :=
+  U ∈ H1Box3 L ∧ ∀ E ∈ H10Box3 L, h1AnisoBilin L A U E = 0
+
+/-- Smooth upper-corner squared-distance trace `g(x) = ‖x - (L/2, L/2, L/2)‖²` on `Q_L`, which
+admits no globally `C²` harmonic extension on the cube but admits a unique weak `H¹(Q_L)` lift. -/
+noncomputable def cornerSqTrace (L : ℝ) (x : R3) : ℝ :=
+  ‖x - WithLp.toLp 2 ![L / 2, L / 2, L / 2]‖ ^ 2
+
+/-- **Non-vacuous weak conormal `H¹(Q_L)` DtN equality (`Λ_{A₁} = Λ_{A₂}`):**
+for every `C²` boundary data `g, h` with `H¹(Q_L)` jets `G, H`, the unique weak `A₁`- and
+`A₂`-harmonic `H¹(Q_L)` Dirichlet lifts `U₁, U₂ ∈ G + H¹₀(Q_L)` satisfy
+`∫_{Q_L} (∇U₁)ᵀ A₁ (∇H) dx = ∫_{Q_L} (∇U₂)ᵀ A₂ (∇H) dx`. -/
+def HasEqualWeakH1AnisoDtN (L : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
+  ∀ (g h : R3 → ℝ), ContDiff ℝ 2 g → ContDiff ℝ 2 h →
+    ∀ (G H U₁ U₂ : H1Ambient L), IsH1Jet L g G → IsH1Jet L h H →
+      IsWeakH1AnisoHarmonic L A₁ U₁ → U₁ - G ∈ H10Box3 L →
+      IsWeakH1AnisoHarmonic L A₂ U₂ → U₂ - G ∈ H10Box3 L →
+      h1AnisoBilin L A₁ U₁ H = h1AnisoBilin L A₂ U₂ H
+
+noncomputable def clmToMat {d : ℕ} (L : Rd d →L[ℝ] Rd d) : Matrix (Fin d) (Fin d) ℝ :=
+  fun i j => L (EuclideanSpace.single j 1) i
+noncomputable def pushforwardMatAt {d : ℕ} (J A : Matrix (Fin d) (Fin d) ℝ) :
+    Matrix (Fin d) (Fin d) ℝ :=
+  |J.det|⁻¹ • (J * A * Jᵀ)
+noncomputable def pushforwardAniso {d : ℕ} (Ψ : Rd d → Rd d)
+    (J : Rd d → Matrix (Fin d) (Fin d) ℝ) (A : AnisoMatR d) (y : Rd d) :
+    Matrix (Fin d) (Fin d) ℝ :=
+  pushforwardMatAt (J (Ψ y)) (A (Ψ y))
+noncomputable def anisoWeakEnergy {d : ℕ} (S : Set (Rd d)) (A : AnisoMatR d)
+    (u v : Rd d → ℝ) : ℝ :=
+  ∫ x in S, dotProduct (gradVec u x) ((A x).mulVec (gradVec v x))
+noncomputable def anisoWeakBilin (L : ℝ) (A : AnisoMatR 3) (u v : R3 → ℝ) : ℝ :=
+  anisoWeakEnergy (boxSetND b3 L) A u v
+noncomputable def anisoJumpCond (A_bg : AnisoMatR 3) (c : ℝ) (D : Set R3) : AnisoMatR 3 :=
+  fun x => (1 + D.indicator (fun _ => c) x) • A_bg x
+noncomputable def greenHarmonic3D (z x : R3) : ℝ := ‖x - z‖⁻¹
+
+/-- **Unconditional `H¹(Q_L)` Lax–Milgram Weak Dirichlet Solver & Explicit Corner-Trace Witness:**
+for every `L > 0` and every continuous uniformly elliptic symmetric conductivity `A`, every
+`G ∈ H¹(Q_L)` admits a unique weak `A`-harmonic Dirichlet lift `U ∈ G + H¹₀(Q_L)`, explicitly
+instantiated on the upper-corner squared-distance trace `cornerSqTrace L`. -/
+theorem exists_unique_weakAnisoDirichletLift_and_corner_trace {L c_min C_max : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) {A : AnisoMatR 3}
+    (hA_cont : ∀ i j : Fin 3, Continuous (fun x => A x i j))
+    (hE : IsAnisoElliptic c_min C_max A) :
+    (∀ G ∈ H1Box3 L, ∃! U : H1Ambient L, IsWeakH1AnisoHarmonic L A U ∧ U - G ∈ H10Box3 L) ∧
+    (∃ G : H1Ambient L, IsH1Jet L (cornerSqTrace L) G ∧
+      ∃! U : H1Ambient L, IsWeakH1AnisoHarmonic L A U ∧ U - G ∈ H10Box3 L) := by
+  sorry
+
+/-- **Tartar Boundary-Fixing Diffeomorphism Gauge Invariance in `H¹(Q_L)`:**
+for any `C²` boundary-fixing diffeomorphism `Φ : Q_L → Q_L` with `C²` inverse `Ψ`, the pushed
+anisotropic conductivity `Φ_* A` and `A` have identical weak `H¹(Q_L)` conormal DtN pairings. -/
+theorem hasEqualWeakH1AnisoDtN_pushforward {L c_min C_max : ℝ} (hL : 0 < L)
+    (hc_min : 0 < c_min) {A : AnisoMatR 3}
+    (hA_cont : ∀ i j : Fin 3, Continuous (fun x => A x i j))
+    (hE : IsAnisoElliptic c_min C_max A)
+    {Φ Ψ : R3 → R3} (hΦ : ContDiff ℝ 2 Φ) (hΨ : ContDiff ℝ 2 Ψ)
+    (himg : Φ '' boxSetND b3 L = boxSetND b3 L) (hinj : Set.InjOn Φ (boxSetND b3 L))
+    (hleft : ∀ x ∈ boxSetND b3 L, Ψ (Φ x) = x)
+    (hright : ∀ x ∈ boxSetND b3 L, Φ (Ψ x) = x)
+    (hdet : ∀ x ∈ boxSetND b3 L, (fderiv ℝ Φ x).det ≠ 0)
+    (hfixΦ : ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+      Φ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
+      Φ (boxPoint b3 j (-L / 2) y) = boxPoint b3 j (-L / 2) y)
+    (hfixΨ : ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+      Ψ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
+      Ψ (boxPoint b3 j (-L / 2) y) = boxPoint b3 j (-L / 2) y)
+    {Atilde : AnisoMatR 3}
+    (hAtilde_eq : Atilde = pushforwardAniso Ψ (fun z => clmToMat (fderiv ℝ Φ z)) A)
+    (hAtilde_cont : ∀ i j : Fin 3, Continuous (fun x => Atilde x i j))
+    (hE_tilde : IsAnisoElliptic c_min C_max Atilde) :
+    HasEqualWeakH1AnisoDtN L Atilde A := by
+  sorry
+
+/-- **Non-Vacuous `H¹(Q_L)` Rough `C^{0,α}` 3D Anisotropic Boundary Determination:**
+zero-smoothness Hölder boundary determination `A₁(p₀) = A₂(p₀)` from equal weak `H¹(Q_L)`
+conormal DtN pairings. -/
+theorem rough_holder_aniso_bdry_determination_3D_H1 {L α c_min C_max L_A : ℝ}
+    (hL : 0 < L) (hα0 : 0 < α) (hα1 : α ≤ 1) (hc_min : 0 < c_min) (hLA : 0 ≤ L_A)
+    {A₁ A₂ : AnisoMatR 3}
+    (hA₁_cont : ∀ i j : Fin 3, Continuous (fun x => A₁ x i j))
+    (hA₂_cont : ∀ i j : Fin 3, Continuous (fun x => A₂ x i j))
+    (hE₁ : IsAnisoElliptic c_min C_max A₁) (hE₂ : IsAnisoElliptic c_min C_max A₂)
+    {x₀ : R2} (hx0 : |x₀ 0| < L / 2) (hx1 : |x₀ 1| < L / 2)
+    (hBNG₁ : A₁ (pt3 x₀ (-L / 2)) 0 2 = 0 ∧ A₁ (pt3 x₀ (-L / 2)) 1 2 = 0 ∧
+      A₁ (pt3 x₀ (-L / 2)) 0 0 * A₁ (pt3 x₀ (-L / 2)) 1 1 -
+        A₁ (pt3 x₀ (-L / 2)) 0 1 ^ 2 = 1)
+    (hBNG₂ : A₂ (pt3 x₀ (-L / 2)) 0 2 = 0 ∧ A₂ (pt3 x₀ (-L / 2)) 1 2 = 0 ∧
+      A₂ (pt3 x₀ (-L / 2)) 0 0 * A₂ (pt3 x₀ (-L / 2)) 1 1 -
+        A₂ (pt3 x₀ (-L / 2)) 0 1 ^ 2 = 1)
+    (hA₁_hol : ∀ x ∈ boxSetND b3 L, ∀ i j : Fin 3,
+      |A₁ x i j - A₁ (pt3 x₀ (-L / 2)) i j| ≤ L_A * ‖x - pt3 x₀ (-L / 2)‖ ^ α)
+    (hA₂_hol : ∀ x ∈ boxSetND b3 L, ∀ i j : Fin 3,
+      |A₂ x i j - A₂ (pt3 x₀ (-L / 2)) i j| ≤ L_A * ‖x - pt3 x₀ (-L / 2)‖ ^ α)
+    (hdtn : HasEqualWeakH1AnisoDtN L A₁ A₂) :
+    A₁ (pt3 x₀ (-L / 2)) = A₂ (pt3 x₀ (-L / 2)) := by
+  sorry
+
+/-- **Non-Vacuous `H¹(Q_L)` Global Real-Analytic 3D Anisotropic Calderón Uniqueness (Lee–Uhlmann
+1989 / Kohn–Vogelius 1984):** global real-analytic uniqueness in boundary normal gauge from equal
+weak `H¹(Q_L)` conormal DtN pairings. -/
+theorem real_analytic_anisotropic_calderon_bdryNormal_3D_H1 {L c_min C_max r_g : ℝ}
     (hL : 0 < L) (hc_min : 0 < c_min) (hr_g : 0 < r_g)
     {U : Set R3} (hU_conn : IsPreconnected U)
     {x₀ : R2} (hx0 : |x₀ 0| < L / 2) (hx1 : |x₀ 1| < L / 2)
@@ -168,69 +219,110 @@ theorem real_analytic_anisotropic_calderon_bdryNormal_3D {L c_min C_max r_g : �
     (hE₁ : IsAnisoElliptic c_min C_max A₁) (hE₂ : IsAnisoElliptic c_min C_max A₂)
     (hBNG₁ : IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) A₁)
     (hBNG₂ : IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) A₂)
-    (hdtn : HasEqualAnisoDtN L A₁ A₂) :
+    (hdtn : HasEqualWeakH1AnisoDtN L A₁ A₂) :
     ∀ x ∈ U, A₁ x = A₂ x := by
   sorry
 
-/-- **Rough `C^{0,α}` 3D Anisotropic Boundary Value Determination:** zero-smoothness Hölder
-boundary determination `A₁(p₀) = A₂(p₀)` from equal weak anisotropic Dirichlet energies. -/
-theorem rough_holder_aniso_bdry_determination_3D {L α c_min C_max L_A : ℝ}
-    (hL : 0 < L) (hα0 : 0 < α) (hα1 : α ≤ 1) (hc_min : 0 < c_min) (hLA : 0 ≤ L_A)
-    {A₁ A₂ : AnisoMatR 3}
+/-- **Non-Vacuous `H¹(Q_L)` Global Real-Analytic 3D Anisotropic Calderón Uniqueness Up to
+Boundary-Fixing Diffeomorphism:** pushforward-gauge uniqueness from equal weak `H¹(Q_L)` conormal
+DtN pairings. -/
+theorem real_analytic_anisotropic_calderon_up_to_diffeo_3D_H1
+    {L c_min C_max r_g : ℝ} (hL : 0 < L) (hc_min : 0 < c_min) (hr_g : 0 < r_g)
+    {U : Set R3} (hU_conn : IsPreconnected U)
+    {x₀ : R2} (hx0 : |x₀ 0| < L / 2) (hx1 : |x₀ 1| < L / 2)
+    (hball_sub : Metric.ball (pt3 x₀ (-L / 2)) r_g ⊆ U)
+    {A₁ A₂ : AnisoMatR 3} {Φ₁ Ψ₁ Φ₂ Ψ₂ : R3 → R3}
     (hA₁_cont : ∀ i j : Fin 3, Continuous (fun x => A₁ x i j))
     (hA₂_cont : ∀ i j : Fin 3, Continuous (fun x => A₂ x i j))
     (hE₁ : IsAnisoElliptic c_min C_max A₁) (hE₂ : IsAnisoElliptic c_min C_max A₂)
+    (hΦ₁_c2 : ContDiff ℝ 2 Φ₁) (hΨ₁_c2 : ContDiff ℝ 2 Ψ₁)
+    (hΦ₂_c2 : ContDiff ℝ 2 Φ₂) (hΨ₂_c2 : ContDiff ℝ 2 Ψ₂)
+    (himg₁ : Φ₁ '' boxSetND b3 L = boxSetND b3 L) (hinj₁ : Set.InjOn Φ₁ (boxSetND b3 L))
+    (hleft₁ : ∀ x ∈ boxSetND b3 L, Ψ₁ (Φ₁ x) = x)
+    (hright₁ : ∀ x ∈ boxSetND b3 L, Φ₁ (Ψ₁ x) = x)
+    (hdet₁ : ∀ x ∈ boxSetND b3 L, (fderiv ℝ Φ₁ x).det ≠ 0)
+    (hΦ₁_bdry : ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+      Φ₁ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
+      Φ₁ (boxPoint b3 j (-L / 2) y) = boxPoint b3 j (-L / 2) y)
+    (hΨ₁_bdry : ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+      Ψ₁ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
+      Ψ₁ (boxPoint b3 j (-L / 2) y) = boxPoint b3 j (-L / 2) y)
+    (himg₂ : Φ₂ '' boxSetND b3 L = boxSetND b3 L) (hinj₂ : Set.InjOn Φ₂ (boxSetND b3 L))
+    (hleft₂ : ∀ x ∈ boxSetND b3 L, Ψ₂ (Φ₂ x) = x)
+    (hright₂ : ∀ x ∈ boxSetND b3 L, Φ₂ (Ψ₂ x) = x)
+    (hdet₂ : ∀ x ∈ boxSetND b3 L, (fderiv ℝ Φ₂ x).det ≠ 0)
+    (hΦ₂_bdry : ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+      Φ₂ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
+      Φ₂ (boxPoint b3 j (-L / 2) y) = boxPoint b3 j (-L / 2) y)
+    (hΨ₂_bdry : ∀ (j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+      Ψ₂ (boxPoint b3 j (L / 2) y) = boxPoint b3 j (L / 2) y ∧
+      Ψ₂ (boxPoint b3 j (-L / 2) y) = boxPoint b3 j (-L / 2) y)
+    (hAtilde₁_sm : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞)
+      (fun x => pushforwardAniso Ψ₁ (fun z => clmToMat (fderiv ℝ Φ₁ z)) A₁ x i j))
+    (hAtilde₂_sm : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞)
+      (fun x => pushforwardAniso Ψ₂ (fun z => clmToMat (fderiv ℝ Φ₂ z)) A₂ x i j))
+    (hAtilde₁_an : ∀ i j : Fin 3, AnalyticOnNhd ℝ
+      (fun x => pushforwardAniso Ψ₁ (fun z => clmToMat (fderiv ℝ Φ₁ z)) A₁ x i j) U)
+    (hAtilde₂_an : ∀ i j : Fin 3, AnalyticOnNhd ℝ
+      (fun x => pushforwardAniso Ψ₂ (fun z => clmToMat (fderiv ℝ Φ₂ z)) A₂ x i j) U)
+    (hEtilde₁ : IsAnisoElliptic c_min C_max
+      (pushforwardAniso Ψ₁ (fun z => clmToMat (fderiv ℝ Φ₁ z)) A₁))
+    (hEtilde₂ : IsAnisoElliptic c_min C_max
+      (pushforwardAniso Ψ₂ (fun z => clmToMat (fderiv ℝ Φ₂ z)) A₂))
+    (hBNG₁ : IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g)
+      (pushforwardAniso Ψ₁ (fun z => clmToMat (fderiv ℝ Φ₁ z)) A₁))
+    (hBNG₂ : IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g)
+      (pushforwardAniso Ψ₂ (fun z => clmToMat (fderiv ℝ Φ₂ z)) A₂))
+    (hdtn : HasEqualWeakH1AnisoDtN L A₁ A₂) :
+    ∀ x ∈ U,
+      pushforwardAniso Ψ₁ (fun z => clmToMat (fderiv ℝ Φ₁ z)) A₁ x =
+      pushforwardAniso Ψ₂ (fun z => clmToMat (fderiv ℝ Φ₂ z)) A₂ x := by
+  sorry
+
+/-- **Non-Vacuous `H¹(Q_L)` Kohn–Vogelius Piecewise Real-Analytic + Jump-Inclusion Recovery:**
+recovers real-analytic anisotropic background conductivity from equal weak `H¹(Q_L)` conormal DtN
+pairings together with jump-amplitude, nested-inclusion, and Isakov exposed-inclusion uniqueness. -/
+theorem kohn_vogelius_piecewise_analytic_aniso_3D_H1 {L c_min C_max C₀ r_g : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) (hC_max : 0 ≤ C_max) (hC₀ : 0 ≤ C₀) (hr_g : 0 < r_g)
+    {U : Set R3} (hU_conn : IsPreconnected U)
     {x₀ : R2} (hx0 : |x₀ 0| < L / 2) (hx1 : |x₀ 1| < L / 2)
-    (hBNG₁ : A₁ (pt3 x₀ (-L / 2)) 0 2 = 0 ∧ A₁ (pt3 x₀ (-L / 2)) 1 2 = 0 ∧
-      A₁ (pt3 x₀ (-L / 2)) 0 0 * A₁ (pt3 x₀ (-L / 2)) 1 1 - A₁ (pt3 x₀ (-L / 2)) 0 1 ^ 2 = 1)
-    (hBNG₂ : A₂ (pt3 x₀ (-L / 2)) 0 2 = 0 ∧ A₂ (pt3 x₀ (-L / 2)) 1 2 = 0 ∧
-      A₂ (pt3 x₀ (-L / 2)) 0 0 * A₂ (pt3 x₀ (-L / 2)) 1 1 - A₂ (pt3 x₀ (-L / 2)) 0 1 ^ 2 = 1)
-    (hA₁_hol : ∀ x ∈ boxSetND b3 L, ∀ i j : Fin 3,
-      |A₁ x i j - A₁ (pt3 x₀ (-L / 2)) i j| ≤ L_A * ‖x - pt3 x₀ (-L / 2)‖ ^ α)
-    (hA₂_hol : ∀ x ∈ boxSetND b3 L, ∀ i j : Fin 3,
-      |A₂ x i j - A₂ (pt3 x₀ (-L / 2)) i j| ≤ L_A * ‖x - pt3 x₀ (-L / 2)‖ ^ α)
-    (hdtn : HasEqualWeakAnisoDtN L A₁ A₂) :
-    A₁ (pt3 x₀ (-L / 2)) = A₂ (pt3 x₀ (-L / 2)) := by
-  sorry
-
-/-- **Pestov (1980):** exact 2D curved isothermal Pestov identity on `[-L/2, L/2]² × S¹`. -/
-theorem pestov_identity_2D (L : ℝ) {μ : R2 → ℝ} (hμ : ContDiff ℝ 3 μ)
-    {u : R3 → ℝ} (hu : ContDiff ℝ 3 u) (hadm : IsPestovAdmissible L u) :
-    smNormSq L μ (vfX μ (vfV u)) + smNormSq L μ (vfX μ u) -
-        smWeightedSq L μ (fun p => gaussCurv2D μ (xy2 p)) (vfV u) =
-      smNormSq L μ (vfV (vfX μ u)) := by
-  sorry
-
-/-- **Mukhometov–Romanov / Pestov:** unattenuated geodesic X-ray injectivity under `K ≤ 0`. -/
-theorem geodesic_xray_injective_nonpos_curv_2D {L : ℝ} (hL : 0 < L)
-    {μ : R2 → ℝ} (hμ : ContDiff ℝ 3 μ)
-    (hK : ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2), gaussCurv2D μ (mk2 x y) ≤ 0)
-    {u : R3 → ℝ} (hu : ContDiff ℝ 3 u) (hadm : IsPestovAdmissible L u)
-    {f : R2 → ℝ} (hf : Continuous f) (htrans : ∀ p : R3, vfX μ u p = -f (xy2 p)) :
-    ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2), f (mk2 x y) = 0 := by
-  sorry
-
-/-- **Paternain–Salo–Uhlmann (2013):** arbitrary-order symmetric tensor X-ray injectivity (`K ≤ 0`). -/
-theorem paternain_salo_uhlmann_tensor_xray_injective_2D {L : ℝ} (hL : 0 < L) (m : ℕ)
-    {μ : R2 → ℝ} (hμ : ContDiff ℝ 3 μ)
-    (hK : ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2), gaussCurv2D μ (mk2 x y) ≤ 0)
-    {u : R3 → ℝ} (hu : ContDiff ℝ 3 u) (hadm : IsPestovAdmissible L u)
-    (hdeg : ∀ j : ℕ, m < j → ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2),
-      fourierCosMode j (vfX μ u) (mk2 x y) = 0 ∧ fourierSinMode j (vfX μ u) (mk2 x y) = 0) :
-    ∀ k : ℕ, max m 1 ≤ k → ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2),
-      fourierCosMode k u (mk2 x y) = 0 ∧ fourierSinMode k u (mk2 x y) = 0 := by
-  sorry
-
-/-- **Pestov–Uhlmann (2005):** curved 2D symmetric 2-tensor solenoidal injectivity (`f = d^s_{g_μ} w`, `K ≤ 0`). -/
-theorem pestov_uhlmann_2tensor_solenoidal_injective_2D {L : ℝ} (hL : 0 < L)
-    {μ : R2 → ℝ} (hμ : ContDiff ℝ 3 μ)
-    (hK : ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2), gaussCurv2D μ (mk2 x y) ≤ 0)
-    {u : R3 → ℝ} (hu : ContDiff ℝ 3 u) (hadm : IsPestovAdmissible L u)
-    {f₀₀ f₀₁ f₁₁ : R2 → ℝ} (htrans : ∀ p : R3, vfX μ u p = -twoTensorEval μ f₀₀ f₀₁ f₁₁ p) :
-    ∃ w₀ w₁ : R2 → ℝ, ContDiff ℝ 3 w₀ ∧ ContDiff ℝ 3 w₁ ∧
-      VanishesBox2D L w₀ ∧ VanishesBox2D L w₁ ∧
-      ∀ x ∈ Set.Icc (-L / 2) (L / 2), ∀ y ∈ Set.Icc (-L / 2) (L / 2),
-        (f₀₀ (mk2 x y), f₀₁ (mk2 x y), f₁₁ (mk2 x y)) = symCovDeriv2D μ w₀ w₁ (mk2 x y) := by
+    (hball_sub : Metric.ball (pt3 x₀ (-L / 2)) r_g ⊆ U)
+    {A₁_bg A₂_bg : AnisoMatR 3}
+    (hA₁_sm : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => A₁_bg x i j))
+    (hA₂_sm : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x => A₂_bg x i j))
+    (hA₁_an : ∀ i j : Fin 3, AnalyticOnNhd ℝ (fun x => A₁_bg x i j) U)
+    (hA₂_an : ∀ i j : Fin 3, AnalyticOnNhd ℝ (fun x => A₂_bg x i j) U)
+    (hE₁ : IsAnisoElliptic c_min C_max A₁_bg) (hE₂ : IsAnisoElliptic c_min C_max A₂_bg)
+    (hA₁_b : ∀ x ∈ boxSetND b3 L, ∀ i j : Fin 3, |A₁_bg x i j| ≤ C₀)
+    (hBNG₁ : IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) A₁_bg)
+    (hBNG₂ : IsBdryNormalGauge (Metric.ball (pt3 x₀ (-L / 2)) r_g) A₂_bg)
+    (hdtn : HasEqualWeakH1AnisoDtN L A₁_bg A₂_bg)
+    {c₁ c₂ : ℝ} {D₁ D₂ : Set R3} (hD₁ : MeasurableSet D₁) (hD₂ : MeasurableSet D₂)
+    (hD₁sub : D₁ ⊆ boxSetND b3 L) (hD₂sub : D₂ ⊆ boxSetND b3 L)
+    (heq_jump : anisoWeakBilin L (anisoJumpCond A₁_bg c₁ D₁) (fun x => x 0) (fun x => x 0) =
+      anisoWeakBilin L (anisoJumpCond A₁_bg c₂ D₂) (fun x => x 0) (fun x => x 0)) :
+    (∀ x ∈ U, A₁_bg x = A₂_bg x) ∧
+    (D₁ = D₂ → 0 < (volume D₁).toReal → c₁ = c₂) ∧
+    (c₁ = c₂ → c₁ ≠ 0 → D₂ ⊆ D₁ → volume (D₁ \ D₂) = 0) ∧
+    (∀ {d₀ ε₀ M : ℝ}, 0 < d₀ → 0 < ε₀ → 0 ≤ M → ∀ {x_star ν : R3}, ‖ν‖ = 1 →
+      (∀ x ∈ D₂, d₀ ≤ ‖x - x_star‖) →
+      (∀ ε, 0 < ε → ε < ε₀ → Metric.closedBall (x_star - (2 * ε) • ν) ε ⊆ D₁) →
+      (∀ ε, 0 < ε → ε < ε₀ → IntegrableOn (fun x => ∑ j : Fin 3,
+        (fderiv ℝ (greenHarmonic3D (x_star + ε • ν)) x (b3 j)) ^ 2) D₁ volume) →
+      (∀ ε, 0 < ε → ε < ε₀ → IntegrableOn (fun x => ∑ j : Fin 3,
+        (fderiv ℝ (greenHarmonic3D (x_star + ε • ν)) x (b3 j)) ^ 2) D₂ volume) →
+      (∀ ε, 0 < ε → ε < ε₀ → IntegrableOn (fun x => dotProduct
+        (gradVec (greenHarmonic3D (x_star + ε • ν)) x)
+        ((A₁_bg x).mulVec (gradVec (greenHarmonic3D (x_star + ε • ν)) x))) D₁ volume) →
+      (∀ ε, 0 < ε → ε < ε₀ → IntegrableOn (fun x => dotProduct
+        (gradVec (greenHarmonic3D (x_star + ε • ν)) x)
+        ((A₁_bg x).mulVec (gradVec (greenHarmonic3D (x_star + ε • ν)) x))) D₂ volume) →
+      (∀ ε, 0 < ε → ε < ε₀ →
+        |anisoWeakEnergy D₁ A₁_bg (greenHarmonic3D (x_star + ε • ν))
+            (greenHarmonic3D (x_star + ε • ν)) -
+          anisoWeakEnergy D₂ A₁_bg (greenHarmonic3D (x_star + ε • ν))
+            (greenHarmonic3D (x_star + ε • ν))| ≤ M) →
+      False) := by
   sorry
 
 end AnisotropicCalderon3DChallenge

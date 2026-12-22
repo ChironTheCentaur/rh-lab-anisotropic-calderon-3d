@@ -15,13 +15,13 @@ limitations under the License.
 -/
 module
 
-public import MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov
-public import MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D
-public import MathlibExt.Analysis.Scattering.ExplicitAnisotropicCalderonStability3D
-public import MathlibExt.Analysis.Scattering.MultiScaleCGOExplicitThreshold3D
-public import MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann
+public import MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D
+public import MathlibExt.Analysis.Scattering.NonVacuousAnisotropicCalderon3D
 public import MathlibExt.Analysis.Scattering.RealAnalyticAnisotropicCalderon3D
-public import MathlibExt.Analysis.Scattering.RotatedCuboidSingleFarField3D
 public import MathlibExt.Analysis.Scattering.RoughAnisotropicCalderon3D
 public import MathlibExt.Analysis.Scattering.RoughCalderonUnrestricted3D
-public import MathlibExt.Analysis.Scattering.SpectralInjectivity3D
+public import MathlibExt.Analysis.Scattering.ExplicitAnisotropicCalderonStability3D
+public import MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D
+public import MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann
+public import MathlibExt.Analysis.Scattering.MultiScaleCGOExplicitThreshold3D
+public import MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov

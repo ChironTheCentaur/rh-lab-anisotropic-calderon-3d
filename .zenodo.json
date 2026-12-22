@@ -1,24 +1,23 @@
 {
-  "title": "3D Anisotropic Calder\u00f3n, Curved Pestov Tensor Rigidity, and Partial-Data Inverse Problems in Lean 4",
+  "title": "Non-Vacuous H^1(Q_L) Sobolev 3D Anisotropic Calderon Recovery and Gauge Invariance (Lean 4)",
   "upload_type": "software",
-  "description": "Standalone Mathlib-only Lean 4 (v4.36.0) formalization of geometric and PDE inverse problems: Lee\u2013Uhlmann / Kohn\u2013Vogelius real-analytic 3D anisotropic Calder\u00f3n uniqueness, rough C^{0,\u03b1} anisotropic boundary determination, exact 2D curved Pestov identity and geodesic X-ray injectivity, DKSU curved 3D CTA anisotropic Calder\u00f3n uniqueness and double-log stability, Paternain\u2013Salo\u2013Uhlmann arbitrary-order tensor X-ray injectivity, Pestov\u2013Uhlmann 2-tensor solenoidal injectivity, Mukhometov nonlinear 3D conformal stability and boundary rigidity, Bukhgeim\u2013Uhlmann half-boundary partial-data 3D Calder\u00f3n uniqueness and Heck\u2013Wang double-log stability, Isakov exposed inclusion uniqueness, rotated 3D cuboid single far-field stability, and 3D discrete Borg\u2013Levinson / Gabor STFT phase retrieval. All theorems are machine-checked with zero sorry and standard axioms only.",
+  "description": "Standalone Lean 4 (v4.36.0) + Mathlib formalization of 3D anisotropic Calderon uniqueness, rough C^{0,alpha} boundary determination and Holder stability, Kohn-Vogelius piecewise real-analytic recovery, and Tartar diffeomorphism gauge invariance formulated strictly in the non-vacuous Hilbert Sobolev energy space H^1(Q_L) with weak conormal Dirichlet-to-Neumann pairing (including unconditional Lax-Milgram lifting witnessed on the non-C^2-solvable corner squared-distance trace).",
   "creators": [
     {
       "name": "Niedzielski, Skyler"
     }
   ],
+  "license": "Apache-2.0",
   "keywords": [
     "Lean 4",
     "Mathlib",
-    "Calder\u00f3n problem",
-    "anisotropic Calder\u00f3n",
-    "Pestov identity",
-    "boundary rigidity",
-    "partial data",
-    "inverse problems",
-    "formal mathematics"
-  ],
-  "license": "Apache-2.0",
-  "access_right": "open",
-  "version": "0.1.0"
+    "Calderon problem",
+    "anisotropic conductivity",
+    "Sobolev space",
+    "Lax-Milgram",
+    "Lee-Uhlmann",
+    "Kohn-Vogelius",
+    "Tartar invariance",
+    "formal verification"
+  ]
 }
