@@ -1,25 +1,23 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Non-Vacuous H^1(Q_L) Sobolev 3D Anisotropic Calderon Recovery and Gauge Invariance
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of 3D anisotropic Calderon
-    uniqueness, rough boundary determination, and Tartar diffeomorphism gauge invariance formulated
-    strictly in the genuine Hilbert Sobolev energy space H^1(Q_L) with weak conormal
-    Dirichlet-to-Neumann (DtN) pairing on the 3D cube Q_L = (-L/2, L/2]^3—completely eliminating
-    all globally C^2 Dirichlet solvability hypotheses on the cube. The six compared theorems in
-    Palomar/Challenge.lean establish: (1) unconditional Lax-Milgram existence and uniqueness of
-    weak A-harmonic H^1(Q_L) Dirichlet lifts for every continuous uniformly elliptic conductivity A
-    and every trace G in H^1(Q_L), explicitly witnessed on the non-C^2-solvable upper-corner
-    squared-distance trace g(x) = ||x - (L/2, L/2, L/2)||^2; (2) Tartar boundary-fixing
-    diffeomorphism gauge invariance Lambda_{Phi_* A} = Lambda_A in the weak H^1(Q_L) conormal DtN
-    pairing; (3) zero-smoothness C^{0,alpha} rough Holder 3D anisotropic boundary value
-    determination from equal weak H^1(Q_L) DtN pairings; (4) Lee-Uhlmann (1989) / Kohn-Vogelius
-    (1984) global real-analytic 3D anisotropic Calderon uniqueness in boundary normal gauge;
-    (5) global real-analytic 3D anisotropic uniqueness up to boundary-fixing diffeomorphism; and
-    (6) Kohn-Vogelius piecewise real-analytic background and jump-inclusion recovery. Companion
-    library modules further prove explicit weak-H^1 Lipschitz and O(eps^{alpha/(alpha+2)}) Holder
-    boundary stability, DKSU curved 3D CTA uniqueness and double-log stability, and transport /
-    Fourier-degree identities on a nonpositively curved conformal square.'
+  name: Non-Vacuous H^1(Q_L) Sobolev 3D Anisotropic Calderon Recovery, Gauge Invariance, and Linearized
+    Tensor-Tomography Equivalence
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization uniting the nonlinear H^1(Q_L) Sobolev
+    3D anisotropic Calderon problem with the exact algebraic, analytic, and inverse-tomographic equivalence
+    between the linearized 3D anisotropic Calderon problem at I_3 and Sharafutdinov 3D symmetric 2-tensor
+    X-ray tomography. The ten compared theorems establish: (1) unconditional Lax-Milgram weak A-harmonic
+    H^1(Q_L) Dirichlet lifting witnessed on the non-C^2-solvable corner squared-distance trace; (2) Tartar
+    boundary-fixing diffeomorphism gauge invariance Lambda_{Phi_* A} = Lambda_A in H^1(Q_L); (3) zero-smoothness
+    C^{0,alpha} rough Holder 3D anisotropic boundary determination; (4) Lee-Uhlmann (1989) / Kohn-Vogelius
+    (1984) global real-analytic 3D anisotropic uniqueness in boundary normal gauge and (5) up to boundary-fixing
+    diffeomorphism; (6) Kohn-Vogelius piecewise real-analytic background and jump-inclusion recovery;
+    (7) exact 3D trace-reversal bijection, Pythagorean Frobenius norm identity, and spatial gauge-to-potential
+    equivalence traceRev3(Dv + Dv^T - (div v)I_3) = -2 d^s v; (8) closed-form Sharafutdinov-Lagrange solenoidal
+    reconstruction from 3 explicit harmonic CGO pairings and explicit Frobenius stability sharafutdinovConst
+    2 / (pi^4 ||xi||^4); (9) exact two-way kernel characterization ker Lambda''_{I_3} = {Dv + Dv^T - (div
+    v)I_3} (Fourier gauge completeness and Saint-Venant incompatibility vanishing); and (10) solenoidal
+    L^2 uniqueness in ker Lambda''_{I_3}.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -43,10 +41,10 @@ sources:
   location: Communications on Pure and Applied Mathematics 42 (1989), no. 8, 1097-1112; doi:10.1002/cpa.3160420804
   relationship: formalizes
   author_endorsement: n/a
-  note: Formalizes full all-order boundary jet determination via WKB quasimodes and global
-    real-analytic 3D anisotropic Calderon uniqueness both in boundary normal gauge and up to
-    boundary-fixing diffeomorphism, strictly in the non-vacuous H^1(Q_L) weak conormal DtN
-    formulation on the cube Q_L (with proved Tartar diffeomorphism gauge invariance).
+  note: Formalizes full all-order boundary jet determination via WKB quasimodes and global real-analytic
+    3D anisotropic Calderon uniqueness both in boundary normal gauge and up to boundary-fixing diffeomorphism,
+    strictly in the non-vacuous H^1(Q_L) weak conormal DtN formulation on the cube Q_L (with proved Tartar
+    diffeomorphism gauge invariance).
 - title: Determining conductivity by boundary measurements
   authors:
   - Robert V. Kohn
@@ -55,9 +53,9 @@ sources:
   location: Communications on Pure and Applied Mathematics 37 (1984), no. 3, 289-298; doi:10.1002/cpa.3160370302
   relationship: formalizes
   author_endorsement: n/a
-  note: Formalizes boundary value and all-order normal derivative jet determination on the flat
-    bottom face of Q_L together with piecewise real-analytic background and jump-inclusion recovery
-    in the weak H^1(Q_L) conormal DtN pairing.
+  note: Formalizes boundary value and all-order normal derivative jet determination on the flat bottom
+    face of Q_L together with piecewise real-analytic background and jump-inclusion recovery in the weak
+    H^1(Q_L) conormal DtN pairing.
 - title: 'Recovering the conductivity at the boundary from the Dirichlet to Neumann map: a pointwise result'
   authors:
   - Russell M. Brown
@@ -65,18 +63,26 @@ sources:
   location: Journal of Inverse and Ill-Posed Problems 9 (2001), no. 6, 567-574; doi:10.1515/jiip.2001.9.6.567
   relationship: background
   author_endorsement: n/a
-  note: Pointwise rough boundary conductivity determination context for the zero-smoothness
-    C^{0,alpha} 3D anisotropic weak-H^1 boundary determination and Holder stability theorems
-    formalized here.
+  note: Pointwise rough boundary conductivity determination context for the zero-smoothness C^{0,alpha}
+    3D anisotropic weak-H^1 boundary determination and Holder stability theorems formalized here.
+- title: Integral Geometry of Tensor Fields
+  authors:
+  - Vladimir A. Sharafutdinov
+  type: book
+  location: VSP / De Gruyter, Utrecht, 1994; doi:10.1515/9783110900095
+  relationship: formalizes
+  author_endorsement: n/a
+  note: Formalizes the exact equivalence between the linearized 3D anisotropic Calderon problem at I_3
+    and 3D symmetric 2-tensor X-ray tomography via trace-reversal, closed-form solenoidal reconstruction,
+    Saint-Venant incompatibility characterization, and exact gauge-kernel completeness.
 completeness:
   scope: complete
-  note: All six compared theorem proofs in Palomar/Solution.lean and all supporting theorems in
-    BoxSobolevH1DtN3D.lean, NonVacuousAnisotropicCalderon3D.lean, and companion modules compile
-    with zero sorry, zero native_decide, and strictly standard Lean axioms (propext,
-    Classical.choice, Quot.sound). Palomar/Challenge.lean is the statement file containing six
-    deliberate sorry placeholders checked against Palomar/Solution.lean. General smooth
-    (non-analytic, non-CTA) 3D anisotropic Calderon uniqueness remains an open problem in
-    mathematics and is outside scope.
+  note: All ten compared theorem proofs in Palomar/Solution.lean and all supporting theorems across BoxSobolevH1DtN3D.lean,
+    NonVacuousAnisotropicCalderon3D.lean, LinearizedAnisotropicCalderonTensorTomography3D.lean, and companion
+    modules compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice,
+    Quot.sound). Palomar/Challenge.lean is the statement file containing ten deliberate sorry placeholders
+    checked against Palomar/Solution.lean. General smooth nonlinear (non-analytic, non-CTA) 3D anisotropic
+    Calderon uniqueness remains an open problem in mathematics and is outside scope.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -92,37 +98,36 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Constructed concrete Hilbert Sobolev spaces H^1(Q_L) and H^1_0(Q_L), proved
-      Poincare inequality and Lax-Milgram weak Dirichlet lifting (explicitly witnessed on the
-      upper-corner squared-distance trace), proved Tartar diffeomorphism invariance and the weak
-      H^1 Alessandrini identity, and upgraded rough C^{0,alpha} boundary determination, global
-      real-analytic uniqueness, and Kohn-Vogelius piecewise analytic recovery to the weak H^1
-      conormal DtN pairing.
+    prompting_notes: Constructed concrete Hilbert Sobolev spaces H^1(Q_L) and H^1_0(Q_L), proved Poincare
+      inequality and Lax-Milgram weak Dirichlet lifting (explicitly witnessed on the upper-corner squared-distance
+      trace), proved Tartar diffeomorphism invariance and the weak H^1 Alessandrini identity, and upgraded
+      rough C^{0,alpha} boundary determination, global real-analytic uniqueness, and Kohn-Vogelius piecewise
+      analytic recovery to the weak H^1 conormal DtN pairing.
   spend_usd: subscription-based
-  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Every proof is
-    checked by the Lean 4 kernel using strictly standard axioms. Supporting files under MathlibExt/
-    include verbatim Apache-2.0 helpers from facebookresearch/atlas-lean (see NOTICE and
-    LICENSE.atlas).
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Every proof is checked
+    by the Lean 4 kernel using strictly standard axioms. Supporting files under MathlibExt/ include verbatim
+    Apache-2.0 helpers from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 fidelity:
-  divergences: None between Palomar.Challenge and Palomar.Solution. All six compared theorems are
-    formulated on the 3D coordinate cube Q_L = (-L/2, L/2]^3 directly in the Hilbert Sobolev space
-    H^1(Q_L) with weak conormal DtN pairing (admitting every H^1 trace including non-C^2-solvable
-    corner traces). In real_analytic_anisotropic_calderon_bdryNormal_3D_H1 and
-    real_analytic_anisotropic_calderon_up_to_diffeo_3D_H1, boundary normal gauge is assumed on a
-    neighborhood B(p_0, r_g) of a flat-face point p_0 on the bottom face of Q_L. Companion library
-    modules in CurvedBoundaryRigidityPestov.lean establish transport and Fourier-degree results on
-    a nonpositively curved conformal square and are not among the six compared Palomar theorems.
+  divergences: None between Palomar.Challenge and Palomar.Solution. All six compared theorems are formulated
+    on the 3D coordinate cube Q_L = (-L/2, L/2]^3 directly in the Hilbert Sobolev space H^1(Q_L) with
+    weak conormal DtN pairing (admitting every H^1 trace including non-C^2-solvable corner traces). In
+    real_analytic_anisotropic_calderon_bdryNormal_3D_H1 and real_analytic_anisotropic_calderon_up_to_diffeo_3D_H1,
+    boundary normal gauge is assumed on a neighborhood B(p_0, r_g) of a flat-face point p_0 on the bottom
+    face of Q_L. Companion library modules in CurvedBoundaryRigidityPestov.lean establish transport and
+    Fourier-degree results on a nonpositively curved conformal square and are not among the six compared
+    Palomar theorems.
 review:
   status: self-assessed
   reviewers:
   - Skyler Niedzielski
-  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry in all
-    proof-bearing modules, zero warnings, zero native_decide, and all audited declarations strictly
-    within {propext, Classical.choice, Quot.sound}.
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry in all proof-bearing
+    modules, zero warnings, zero native_decide, and all audited declarations strictly within {propext,
+    Classical.choice, Quot.sound}.
 alignment:
   namespace: AnisotropicCalderon3DChallenge
   statements:
-  - source: Unconditional H^1(Q_L) Lax-Milgram weak Dirichlet solver and explicit non-vacuity witness on the corner squared-distance trace
+  - source: Unconditional H^1(Q_L) Lax-Milgram weak Dirichlet solver and explicit non-vacuity witness
+      on the corner squared-distance trace
     lean: AnisotropicCalderon3DChallenge.exists_unique_weakAnisoDirichletLift_and_corner_trace
     module: Palomar.Solution
     status: proved
@@ -132,17 +137,20 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Delegates to BoxSobolevH1DtN3D.hasEqualWeakH1AnisoDtN_pushforward.
-  - source: Zero-smoothness C^{0,alpha} 3D anisotropic boundary value determination from equal weak H^1(Q_L) conormal DtN pairings
+  - source: Zero-smoothness C^{0,alpha} 3D anisotropic boundary value determination from equal weak H^1(Q_L)
+      conormal DtN pairings
     lean: AnisotropicCalderon3DChallenge.rough_holder_aniso_bdry_determination_3D_H1
     module: Palomar.Solution
     status: proved
     note: Delegates to NonVacuousAnisotropicCalderon3D.rough_holder_aniso_bdry_determination_3D_H1.
-  - source: Lee-Uhlmann (1989) / Kohn-Vogelius (1984), global real-analytic 3D anisotropic Calderon uniqueness in boundary normal gauge in H^1(Q_L)
+  - source: Lee-Uhlmann (1989) / Kohn-Vogelius (1984), global real-analytic 3D anisotropic Calderon uniqueness
+      in boundary normal gauge in H^1(Q_L)
     lean: AnisotropicCalderon3DChallenge.real_analytic_anisotropic_calderon_bdryNormal_3D_H1
     module: Palomar.Solution
     status: proved
     note: Delegates to NonVacuousAnisotropicCalderon3D.real_analytic_anisotropic_calderon_bdryNormal_3D_H1.
-  - source: Lee-Uhlmann (1989), global real-analytic 3D anisotropic Calderon uniqueness up to boundary-fixing diffeomorphism in H^1(Q_L)
+  - source: Lee-Uhlmann (1989), global real-analytic 3D anisotropic Calderon uniqueness up to boundary-fixing
+      diffeomorphism in H^1(Q_L)
     lean: AnisotropicCalderon3DChallenge.real_analytic_anisotropic_calderon_up_to_diffeo_3D_H1
     module: Palomar.Solution
     status: proved
@@ -152,5 +160,29 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Delegates to NonVacuousAnisotropicCalderon3D.kohn_vogelius_piecewise_analytic_aniso_3D_H1.
-acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes verbatim upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+  - source: 3D trace-reversal bijection, Pythagorean Frobenius identity, and spatial gauge-to-potential
+      bridge traceRev3(Dv + Dv^T - (div v)I_3) = -2 d^s v
+    lean: AnisotropicCalderon3DChallenge.traceRev3_gauge_and_norm_bridge_3D
+    module: Palomar.Solution
+    status: proved
+    note: Combines traceRev3Inv_traceRev3, tensorFrobSq_traceRev3, and traceRev3_anisoGaugeSym2_eq.
+  - source: Closed-form Sharafutdinov-Lagrange solenoidal reconstruction from 3 harmonic CGO pairings
+      and explicit Frobenius stability
+    lean: AnisotropicCalderon3DChallenge.linearized_aniso_calderon_exact_recon_and_stability_3D
+    module: Palomar.Solution
+    status: proved
+    note: Combines linearized_aniso_calderon_exact_recon_3D and linearized_aniso_calderon_pointwise_stability_3D.
+  - source: Exact two-way kernel characterization ker Lambda'_{I_3} = {Dv + Dv^T - (div v)I_3} and Saint-Venant
+      incompatibility vanishing
+    lean: AnisotropicCalderon3DChallenge.linearized_aniso_calderon_kernel_characterization_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to LinearizedAnisotropicCalderonTensorTomography3D.linearized_aniso_calderon_kernel_characterization_3D.
+  - source: Solenoidal L^2 uniqueness for linearized 3D anisotropic Calderon
+    lean: AnisotropicCalderon3DChallenge.linearized_aniso_calderon_solenoidal_uniqueness_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to LinearizedAnisotropicCalderonTensorTomography3D.linearized_aniso_calderon_solenoidal_uniqueness_3D.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes verbatim upstream Apache-2.0
+  helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 related_formalizations: []

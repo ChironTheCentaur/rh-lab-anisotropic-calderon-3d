@@ -1,15 +1,14 @@
 AnisotropicCalderon3D (standalone package)
 Copyright 2026 Skyler Niedzielski (GitHub: ChironTheCentaur)
 
-All 345 original Lean 4 files in this package (341 original modules under MathlibExt/,
+All 349 original Lean 4 files in this package (345 original modules under MathlibExt/,
 AnisotropicCalderon3D.lean, AxiomAudit.lean, Palomar/Challenge.lean, Palomar/Solution.lean)
 together with AUDIT.txt, check.py, and MANIFEST.sha256 are original work by
-Skyler Niedzielski, licensed under the Apache License, Version 2.0 (see LICENSE), and
-carry Skyler Niedzielski's copyright notice in their file headers.
+Skyler Niedzielski, licensed under the Apache License, Version 2.0 (see LICENSE).
 
-Thirteen upstream helper modules under MathlibExt/ are included byte-for-byte verbatim from
-facebookresearch/atlas-lean (commit 6176a122d4), Copyright (c) Meta Platforms, Inc. and
-affiliates., with their original Meta copyright headers and license (LICENSE.atlas, Apache
+13 upstream helper modules under MathlibExt/ are included byte-for-byte verbatim from
+facebookresearch/atlas-lean, Copyright (c) Meta Platforms, Inc. and affiliates.,
+with their original Meta copyright headers and license (LICENSE.atlas, Apache
 License, Version 2.0 with upstream notice preserved intact; not relicensed):
   - MathlibExt/Analysis/BeurlingAhlfors.lean
   - MathlibExt/Analysis/Complex/ComplexHessian.lean

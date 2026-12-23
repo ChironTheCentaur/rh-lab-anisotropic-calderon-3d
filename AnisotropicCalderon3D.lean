@@ -25,3 +25,4 @@ public import MathlibExt.Analysis.Scattering.DKSUAnisotropicCalderon3D
 public import MathlibExt.Analysis.Scattering.PartialDataCalderon3DBukhgeimUhlmann
 public import MathlibExt.Analysis.Scattering.MultiScaleCGOExplicitThreshold3D
 public import MathlibExt.Analysis.Scattering.CurvedBoundaryRigidityPestov
+public import MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D

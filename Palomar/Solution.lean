@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 namespace AnisotropicCalderon3DChallenge
 open MeasureTheory Metric Set Matrix
-open scoped RealInnerProductSpace
+open scoped RealInnerProductSpace FourierTransform BigOperators Matrix
 
 abbrev Rd (d : ℕ) := EuclideanSpace ℝ (Fin d)
 abbrev R2 : Type := EuclideanSpace ℝ (Fin 2)
@@ -122,6 +122,133 @@ noncomputable def anisoWeakBilin (L : ℝ) (A : AnisoMatR 3) (u v : R3 → ℝ) 
 noncomputable def anisoJumpCond (A_bg : AnisoMatR 3) (c : ℝ) (D : Set R3) : AnisoMatR 3 :=
   fun x => (1 + D.indicator (fun _ => c) x) • A_bg x
 noncomputable def greenHarmonic3D (z x : R3) : ℝ := ‖x - z‖⁻¹
+
+/-- Complex-valued `m`-tensor field on `ℝᵈ` indexed by `Fin m → Fin d`. -/
+abbrev SymTensor (m d : ℕ) := Rd d → (Fin m → Fin d) → ℂ
+
+/-- Directional derivative `∂_j f(x) = Df(x)(b j)` along orthonormal basis vector `b j`. -/
+def dirDeriv {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (j : Fin d)
+    (f : Rd d → ℂ) (x : Rd d) : ℂ :=
+  fderiv ℝ f x (b j)
+
+/-- Symmetry predicate for `m`-tensors under index permutations `σ ∈ S_m`. -/
+def IsSymTensor {m d : ℕ} (T : (Fin m → Fin d) → ℂ) : Prop :=
+  ∀ (σ : Equiv.Perm (Fin m)) (idx : Fin m → Fin d), T (idx ∘ σ) = T idx
+
+/-- Tensor-power matrix action `(A^{⊗ m} T)(i₁,...,i_m) = ∑_j T(j) ∏_k A_{i_k, j_k}`. -/
+def tensorMap {m d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) (T : (Fin m → Fin d) → ℂ)
+    (idx : Fin m → Fin d) : ℂ :=
+  ∑ j : Fin m → Fin d, T j * ∏ k : Fin m, A (idx k) (j k)
+
+/-- Squared Frobenius norm `‖T‖_F² = ∑_{idx} ‖T idx‖²` of an `m`-tensor on `ℝᵈ`. -/
+def tensorFrobSq {m d : ℕ} (T : (Fin m → Fin d) → ℂ) : ℝ :=
+  ∑ idx : Fin m → Fin d, ‖T idx‖ ^ 2
+
+/-- Symmetric covariant derivative `d^s : Sym^m → Sym^{m+1}`. -/
+def symDeriv {m d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d)) (v : SymTensor m d) :
+    SymTensor (m + 1) d :=
+  fun x idx =>
+    ((m + 1 : ℂ)⁻¹) *
+      ∑ p : Fin (m + 1), dirDeriv b (idx p) (fun y => v y (idx ∘ p.succAbove)) x
+
+/-- Orthogonal projection matrix onto `ξ^⊥` in `ℂ^{d × d}`: `P_{ij} = δ_{ij} - ξ̂_i ξ̂_j`. -/
+def projPerpMat {d : ℕ} (ξ : Rd d) : Matrix (Fin d) (Fin d) ℂ :=
+  fun i j => (if i = j then 1 else 0) - ((‖ξ‖⁻¹ * ξ i : ℝ) : ℂ) * ((‖ξ‖⁻¹ * ξ j : ℝ) : ℂ)
+
+/-- Coordinate-free solenoidal projection `T^s = P_{ξ^⊥}^{⊗ m} T` on `m`-tensors. -/
+def solProjM (m : ℕ) {d : ℕ} (ξ : Rd d) (T : (Fin m → Fin d) → ℂ) :
+    (Fin m → Fin d) → ℂ :=
+  tensorMap (projPerpMat ξ) T
+
+/-- 3D skew-symmetric cross-product matrix `C_ξ` representing `v ↦ ξ × v`. -/
+def crossMat3C (ξ : R3) : Matrix (Fin 3) (Fin 3) ℂ :=
+  !![0, -(ξ 2 : ℂ), (ξ 1 : ℂ);
+     (ξ 2 : ℂ), 0, -(ξ 0 : ℂ);
+     -(ξ 1 : ℂ), (ξ 0 : ℂ), 0]
+
+/-- 3D Saint-Venant / Kröner–Beltrami incompatibility operator `Inc_m = (C_ξ)^{⊗ m}` in Fourier space. -/
+def saintVenantM (m : ℕ) (ξ : R3) (T : (Fin m → Fin 3) → ℂ) : (Fin m → Fin 3) → ℂ :=
+  tensorMap (crossMat3C ξ) T
+
+/-- Orthonormal frame matrix `U_{ai} = (b a)_i` for an orthonormal basis `b` of `ℝ³`. -/
+def frameMat (b : OrthonormalBasis (Fin 3) ℝ R3) : Matrix (Fin 3) (Fin 3) ℂ :=
+  fun a i => (b a i : ℂ)
+
+/-- Count of `1`-entries in a multi-index `idx : Fin m → Fin 3`. -/
+def countOnes {m : ℕ} (idx : Fin m → Fin 3) : ℕ :=
+  (Finset.univ.filter (fun k : Fin m => idx k = 1)).card
+
+/-- Explicit closed-form Lagrange reconstruction weights for order-`m` tensor tomography. -/
+def lagrangeWeight (m : ℕ) (k r : Fin (m + 1)) : ℂ :=
+  ((m.choose k.1 : ℂ)⁻¹) * ((Real.sqrt (1 + (r : ℝ) ^ 2) : ℂ) ^ m) *
+    (Lagrange.basis (Finset.univ : Finset (Fin (m + 1))) (fun j : Fin (m + 1) => (j : ℂ)) r).coeff
+      k.1
+
+/-- Closed-form reconstruction of the frame components of `solProjM m ξ T` from `m + 1` transverse probes. -/
+def sharafutdinovReconFrame (m : ℕ) (vals : Fin (m + 1) → ℂ) (idx : Fin m → Fin 3) : ℂ :=
+  if ∀ i : Fin m, idx i ≠ 2 then
+    ∑ r : Fin (m + 1),
+      lagrangeWeight m ⟨countOnes idx, Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩ r *
+        vals r
+  else 0
+
+/-- Closed-form Sharafutdinov solenoidal reconstruction operator mapping `m + 1` transverse probe
+values to the full 3D solenoidal tensor `solProjM m ξ T`. -/
+def sharafutdinovRecon3D (m : ℕ) (b : OrthonormalBasis (Fin 3) ℝ R3)
+    (vals : Fin (m + 1) → ℂ) : (Fin m → Fin 3) → ℂ :=
+  tensorMap (frameMat b)ᴴ (sharafutdinovReconFrame m vals)
+
+/-- Explicit closed-form order-`m` Sharafutdinov `L²` stability constant. -/
+def sharafutdinovConst (m : ℕ) : ℝ :=
+  ∑ k : Fin (m + 1), (m.choose k.1 : ℝ) * ∑ r : Fin (m + 1), ‖lagrangeWeight m k r‖ ^ 2
+
+/-- Trace of a 3D `2`-tensor `T : (Fin 2 → Fin 3) → ℂ`. -/
+def tensorTrace3 (T : (Fin 2 → Fin 3) → ℂ) : ℂ :=
+  ∑ k : Fin 3, T ![k, k]
+
+/-- 3D trace-reversal linear map `T ↦ tr(T) I₃ - T` on `2`-tensors. -/
+def traceRev3 (T : (Fin 2 → Fin 3) → ℂ) (idx : Fin 2 → Fin 3) : ℂ :=
+  (if idx 0 = idx 1 then tensorTrace3 T else 0) - T idx
+
+/-- Inverse of `traceRev3` in 3D: `S ↦ (1/2) tr(S) I₃ - S`. -/
+def traceRev3Inv (S : (Fin 2 → Fin 3) → ℂ) (idx : Fin 2 → Fin 3) : ℂ :=
+  (if idx 0 = idx 1 then (2 : ℂ)⁻¹ * tensorTrace3 S else 0) - S idx
+
+/-- Linearized diffeomorphism gauge tensor `δA_v = Dv + Dvᵀ - (div v) I`. -/
+def anisoGaugeTensor {d : ℕ} (b : OrthonormalBasis (Fin d) ℝ (Rd d))
+    (v : Fin d → Rd d → ℂ) (x : Rd d) (i j : Fin d) : ℂ :=
+  dirDeriv b j (v i) x + dirDeriv b i (v j) x -
+    if i = j then ∑ k : Fin d, dirDeriv b k (v k) x else 0
+
+/-- Spatial linearized diffeomorphism gauge `2`-tensor `Dv + Dvᵀ - (div v) I₃` as a `SymTensor 2 3`. -/
+def anisoGaugeSym2 (v : Fin 3 → R3 → ℂ) : SymTensor 2 3 :=
+  fun x idx => anisoGaugeTensor b3 v x (idx 0) (idx 1)
+
+/-- Fourier-space linearized anisotropic diffeomorphism gauge symbol at wavevector `ξ ∈ ℝ³`. -/
+def fourierAnisoGauge (ξ : R3) (w : Fin 3 → ℂ) (idx : Fin 2 → Fin 3) : ℂ :=
+  (ξ (idx 0) : ℂ) * w (idx 1) + (ξ (idx 1) : ℂ) * w (idx 0) -
+    if idx 0 = idx 1 then ∑ k : Fin 3, (ξ k : ℂ) * w k else 0
+
+/-- Linearized 3D anisotropic Calderón DtN bilinear pairing `Λ'_{I₃}(H)[u₁, u₂]` at `A₀ = I₃`. -/
+def linCalderonPair (L : ℝ) (H : SymTensor 2 3) (u₁ u₂ : R3 → ℂ) : ℂ :=
+  ∫ x in boxSetND b3 L,
+    ∑ i : Fin 3, ∑ j : Fin 3,
+      H x ![i, j] * dirDeriv b3 i u₁ x * dirDeriv b3 j u₂ x
+
+/-- First entire harmonic CGO plane wave `u₁(x) = exp(-i ⟨π ξ + i π ‖ξ‖ η, x⟩)`. -/
+def cgoHarmWave1 (ξ η : R3) (x : R3) : ℂ :=
+  Complex.exp (-Complex.I *
+    (((⟪Real.pi • ξ, x⟫ : ℝ) : ℂ) + Complex.I * ((⟪(Real.pi * ‖ξ‖) • η, x⟫ : ℝ) : ℂ)))
+
+/-- Second entire harmonic CGO plane wave `u₂(x) = exp(-i ⟨π ξ - i π ‖ξ‖ η, x⟩)`. -/
+def cgoHarmWave2 (ξ η : R3) (x : R3) : ℂ :=
+  Complex.exp (-Complex.I *
+    (((⟪Real.pi • ξ, x⟫ : ℝ) : ℂ) + Complex.I * ((⟪(-(Real.pi * ‖ξ‖)) • η, x⟫ : ℝ) : ℂ)))
+
+/-- Explicit unit orthogonal partner direction in `span(b 0, b 1)` for Sharafutdinov probe index `r`. -/
+def probeOrthDir (b : OrthonormalBasis (Fin 3) ℝ R3) (r : Fin 3) : R3 :=
+  (1 / Real.sqrt (1 + (r : ℝ) ^ 2)) • (-(r : ℝ) • b 0 + b 1)
+
 
 section Bridge
 
@@ -550,6 +677,89 @@ theorem kohn_vogelius_piecewise_analytic_aniso_3D_H1 {L c_min C_max C₀ r_g : �
     (hasEqualWeakH1AnisoDtN_toExt hL hc_min
       (fun i j => (hA₁_sm i j).continuous) (fun i j => (hA₂_sm i j).continuous) hE₁ hE₂ hdtn)
     hD₁ hD₂ hD₁sub hD₂sub heq_jump
+
+
+theorem traceRev3_gauge_and_norm_bridge_3D :
+    (∀ H : (Fin 2 → Fin 3) → ℂ,
+      traceRev3Inv (traceRev3 H) = H ∧
+      tensorFrobSq (traceRev3 H) = tensorFrobSq H + ‖tensorTrace3 H‖ ^ 2) ∧
+    (∀ (v : Fin 3 → R3 → ℂ) (x : R3),
+      traceRev3 (anisoGaugeSym2 v x) =
+        (-2 : ℂ) • symDeriv b3 (fun y (i : Fin 1 → Fin 3) => v (i 0) y) x) :=
+  ⟨fun H =>
+    ⟨MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.traceRev3Inv_traceRev3 H,
+     MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.tensorFrobSq_traceRev3 H⟩,
+   MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.traceRev3_anisoGaugeSym2_eq⟩
+
+theorem linearized_aniso_calderon_exact_recon_and_stability_3D {L : ℝ} {H : SymTensor 2 3}
+    (hH1 : ∀ idx : Fin 2 → Fin 3, Integrable (fun x => H x idx) volume)
+    (hHsym : ∀ x : R3, IsSymTensor (H x))
+    (hHsupp : ∀ x : R3, x ∉ boxSetND b3 L → ∀ idx, H x idx = 0)
+    {ξ : R3} (hξ : ξ ≠ 0) (b : OrthonormalBasis (Fin 3) ℝ R3)
+    (hb2 : b 2 = (‖ξ‖⁻¹ : ℝ) • ξ) :
+    sharafutdinovRecon3D 2 b
+        (fun r : Fin 3 =>
+          (-(((Real.pi : ℂ) ^ 2) * ((‖ξ‖ ^ 2 : ℝ) : ℂ)))⁻¹ *
+            linCalderonPair L H
+              (cgoHarmWave1 ξ (probeOrthDir b r))
+              (cgoHarmWave2 ξ (probeOrthDir b r))) =
+      solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (H x) idx) ξ) ∧
+    tensorFrobSq (solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (H x) idx) ξ)) ≤
+      (sharafutdinovConst 2 / (Real.pi ^ 4 * ‖ξ‖ ^ 4)) *
+        ∑ r : Fin 3,
+          ‖linCalderonPair L H
+            (cgoHarmWave1 ξ (probeOrthDir b r))
+            (cgoHarmWave2 ξ (probeOrthDir b r))‖ ^ 2 :=
+  ⟨MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.linearized_aniso_calderon_exact_recon_3D
+      hH1 hHsym hHsupp hξ b hb2,
+   MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.linearized_aniso_calderon_pointwise_stability_3D
+      hH1 hHsym hHsupp hξ b hb2⟩
+
+theorem linearized_aniso_calderon_kernel_characterization_3D {L : ℝ} (hL : 0 < L) :
+    (∀ (v : Fin 3 → R3 → ℂ), (∀ i, ContDiff ℝ 2 (v i)) →
+      (∀ (i j : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+        v i (boxPoint b3 j (L / 2) y) = 0 ∧
+        v i (boxPoint b3 j (-L / 2) y) = 0) →
+      ∀ (u₁ u₂ : R3 → ℂ), ContDiff ℝ 3 u₁ → ContDiff ℝ 3 u₂ →
+      (∀ x ∈ boxSetND b3 L,
+        ∑ i : Fin 3, dirDeriv b3 i (dirDeriv b3 i u₁) x = 0) →
+      (∀ x ∈ boxSetND b3 L,
+        ∑ i : Fin 3, dirDeriv b3 i (dirDeriv b3 i u₂) x = 0) →
+      linCalderonPair L (anisoGaugeSym2 v) u₁ u₂ = 0) ∧
+    (∀ (H : SymTensor 2 3),
+      (∀ idx : Fin 2 → Fin 3, Integrable (fun x => H x idx) volume) →
+      (∀ x : R3, IsSymTensor (H x)) →
+      (∀ x : R3, x ∉ boxSetND b3 L → ∀ idx, H x idx = 0) →
+      (∀ (u₁ u₂ : R3 → ℂ), ContDiff ℝ 3 u₁ → ContDiff ℝ 3 u₂ →
+        (∀ x ∈ boxSetND b3 L,
+          ∑ i : Fin 3, dirDeriv b3 i (dirDeriv b3 i u₁) x = 0) →
+        (∀ x ∈ boxSetND b3 L,
+          ∑ i : Fin 3, dirDeriv b3 i (dirDeriv b3 i u₂) x = 0) →
+        linCalderonPair L H u₁ u₂ = 0) →
+      ∀ ξ : R3, ξ ≠ 0 →
+        solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (H x) idx) ξ) = 0 ∧
+        saintVenantM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (H x) idx) ξ) = 0 ∧
+        ∃ w : Fin 3 → ℂ, (fun idx => 𝓕 (fun x => H x idx) ξ) = fourierAnisoGauge ξ w) :=
+  MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.linearized_aniso_calderon_kernel_characterization_3D hL
+
+theorem linearized_aniso_calderon_solenoidal_uniqueness_3D {L : ℝ} (hL : 0 < L)
+    {H : SymTensor 2 3}
+    (hH1 : ∀ idx : Fin 2 → Fin 3, Integrable (fun x => H x idx) volume)
+    (hH2 : ∀ idx : Fin 2 → Fin 3, MemLp (fun x => H x idx) 2 volume)
+    (hHsym : ∀ x : R3, IsSymTensor (H x))
+    (hHsupp : ∀ x : R3, x ∉ boxSetND b3 L → ∀ idx, H x idx = 0)
+    (hker : ∀ (u₁ u₂ : R3 → ℂ), ContDiff ℝ 3 u₁ → ContDiff ℝ 3 u₂ →
+      (∀ x ∈ boxSetND b3 L,
+        ∑ i : Fin 3, dirDeriv b3 i (dirDeriv b3 i u₁) x = 0) →
+      (∀ x ∈ boxSetND b3 L,
+        ∑ i : Fin 3, dirDeriv b3 i (dirDeriv b3 i u₂) x = 0) →
+      linCalderonPair L H u₁ u₂ = 0)
+    (hsol : ∀ ξ : R3, ξ ≠ 0 →
+      solProjM 2 ξ (fun idx => 𝓕 (fun x => traceRev3 (H x) idx) ξ) =
+        fun idx => 𝓕 (fun x => traceRev3 (H x) idx) ξ) :
+    ∀ idx : Fin 2 → Fin 3, (fun x => H x idx) =ᵐ[volume] 0 :=
+  MathlibExt.Analysis.Scattering.LinearizedAnisotropicCalderonTensorTomography3D.linearized_aniso_calderon_solenoidal_uniqueness_3D
+    hL hH1 hH2 hHsym hHsupp hker hsol
 
 end AnisotropicCalderon3DChallenge
 end

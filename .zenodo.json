@@ -1,7 +1,7 @@
 {
-  "title": "Non-Vacuous H^1(Q_L) Sobolev 3D Anisotropic Calderon Recovery and Gauge Invariance (Lean 4)",
+  "title": "Non-Vacuous H^1(Q_L) Sobolev 3D Anisotropic Calderon Recovery, Gauge Invariance, and Linearized Tensor-Tomography Equivalence (Lean 4)",
   "upload_type": "software",
-  "description": "Standalone Lean 4 (v4.36.0) + Mathlib formalization of 3D anisotropic Calderon uniqueness, rough C^{0,alpha} boundary determination and Holder stability, Kohn-Vogelius piecewise real-analytic recovery, and Tartar diffeomorphism gauge invariance formulated strictly in the non-vacuous Hilbert Sobolev energy space H^1(Q_L) with weak conormal Dirichlet-to-Neumann pairing (including unconditional Lax-Milgram lifting witnessed on the non-C^2-solvable corner squared-distance trace).",
+  "description": "Standalone Lean 4 (v4.36.0) + Mathlib formalization uniting the nonlinear H^1(Q_L) Sobolev 3D anisotropic Calderon problem with the exact algebraic, analytic, and inverse-tomographic equivalence between the linearized 3D anisotropic Calderon problem at I_3 and Sharafutdinov 3D symmetric 2-tensor X-ray tomography. The ten compared theorems establish: (1) unconditional Lax-Milgram weak A-harmonic H^1(Q_L) Dirichlet lifting witnessed on the non-C^2-solvable corner squared-distance trace; (2) Tartar boundary-fixing diffeomorphism gauge invariance Lambda_{Phi_* A} = Lambda_A in H^1(Q_L); (3) zero-smoothness C^{0,alpha} rough Holder 3D anisotropic boundary determination; (4) Lee-Uhlmann (1989) / Kohn-Vogelius (1984) global real-analytic 3D anisotropic uniqueness in boundary normal gauge and (5) up to boundary-fixing diffeomorphism; (6) Kohn-Vogelius piecewise real-analytic background and jump-inclusion recovery; (7) exact 3D trace-reversal bijection, Pythagorean Frobenius norm identity, and spatial gauge-to-potential equivalence traceRev3(Dv + Dv^T - (div v)I_3) = -2 d^s v; (8) closed-form Sharafutdinov-Lagrange solenoidal reconstruction from 3 explicit harmonic CGO pairings and explicit Frobenius stability sharafutdinovConst 2 / (pi^4 ||xi||^4); (9) exact two-way kernel characterization ker Lambda'_{I_3} = {Dv + Dv^T - (div v)I_3} (Fourier gauge completeness and Saint-Venant incompatibility vanishing); and (10) solenoidal L^2 uniqueness in ker Lambda'_{I_3}.",
   "creators": [
     {
       "name": "Niedzielski, Skyler"
@@ -13,6 +13,8 @@
     "Mathlib",
     "Calderon problem",
     "anisotropic conductivity",
+    "tensor tomography",
+    "Sharafutdinov",
     "Sobolev space",
     "Lax-Milgram",
     "Lee-Uhlmann",
